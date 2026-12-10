@@ -226,7 +226,7 @@ def _data_block(element_id: str, value: object) -> str:
 
 
 def _header(intro: str) -> str:
-    """Build the page header: search, view, currency, sorting and the shortlist.
+    """Build the page header: search, view, currency, sorting, shuffling and the shortlist.
 
     Args:
         intro: Escaped summary shown until the script runs.
@@ -245,6 +245,7 @@ def _header(intro: str) -> str:
         "<button id=view-all class=seg aria-pressed=false>All finds</button></div>"
         "<label class=pick>Prices in <select id=currency></select></label>"
         f"<label class=pick>Sort <select id=sort>{sorts}</select></label>"
+        "<button id=reshuffle class=pill>Shuffle</button>"
         "<button id=shortlist-only class=pill aria-pressed=false>★ Shortlist <span id=shortlist-count>0</span>"
         "</button>"
         "</div>"

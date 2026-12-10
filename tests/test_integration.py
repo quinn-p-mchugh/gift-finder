@@ -684,6 +684,30 @@ def test_report_converts_prices(tmp_path: Path):
     _drive(tmp_path, steps)
 
 
+def test_report_shuffle_button_draws_a_new_order(tmp_path: Path):
+    """Each press of Shuffle draws a new order and keeps the filters in use."""
+
+    async def titles(page) -> list[str]:
+        """Return the card titles in page order."""
+        return await page.locator(".card h3").all_text_contents()
+
+    async def steps(page):
+        await page.click("#view-all")
+        await page.evaluate("Math.random = () => 0")
+        await page.click("#reshuffle")
+        first = await titles(page)
+        assert await page.input_value("#sort") == "shuffle"
+        assert await page.text_content("#count") == f"Shuffled: {ALL}"
+        await page.evaluate("Math.random = () => 0.999")
+        await page.keyboard.press("Enter")
+        assert await titles(page) != first
+        assert sorted(await titles(page)) == sorted(first)
+        assert await page.evaluate("document.activeElement.id") == "reshuffle"
+        assert await page.get_attribute("#view-all", "aria-pressed") == "true"
+
+    _drive(tmp_path, steps)
+
+
 def test_report_shortlist_hide_and_search(tmp_path: Path):
     """Shortlist and hide last across a reload; search works with them."""
 

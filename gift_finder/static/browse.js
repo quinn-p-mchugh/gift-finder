@@ -54,7 +54,7 @@ const state = {
   q: '', view: 'sites', sort: 'saved', currency: SETTINGS.currency,
   filters: {}, bands: new Set(), min: '', max: '', shortlistOnly: false, showHidden: false,
   open: new Set(FACETS.filter(f => f.open).map(f => f.key).concat(['price'])),
-  expanded: new Set(), allValues: new Set(), shown: 0, shuffle: null,
+  expanded: new Set(), allValues: new Set(), shown: 0, shuffle: null, justShuffled: false,
 };
 
 // ---------------------------------------------------------------- money
@@ -144,6 +144,14 @@ function shuffleRanks() {
     ids.forEach((id, rank) => state.shuffle.set(id, rank));
   }
   return state.shuffle;
+}
+// Draw a new random order, from any sort, and show its start. Focus stays on the button, so Enter repeats it.
+function reshuffle() {
+  state.sort = 'shuffle';
+  state.shuffle = null;
+  state.justShuffled = true;
+  commit(true);
+  window.scrollTo({ top: 0 });
 }
 function compareFinds(a, b) {
   const pa = priceIn(a), pb = priceIn(b);
@@ -418,7 +426,9 @@ function render(more) {
   if (!more) renderFilters(result.data.aggregations, run(false).data.items);
   renderResults(items, more);
   const sites = new Set(items.map(f => f.site)).size;
-  $('#count').textContent = `${items.length} of ${FINDS.length} finds, from ${sites} site${sites === 1 ? '' : 's'}`;
+  const shuffled = state.justShuffled ? 'Shuffled: ' : '';
+  state.justShuffled = false;
+  $('#count').textContent = `${shuffled}${items.length} of ${FINDS.length} finds, from ${sites} site${sites === 1 ? '' : 's'}`;
   $('#chips').innerHTML = chipsHtml();
   $('#q').value = state.q;
   $('#sort').value = state.sort;
@@ -519,6 +529,7 @@ function wire() {
   $('#filters').addEventListener('toggle', e => { if (e.target.matches('.more-filters')) toggleIn(state.open, 'more'); }, true);
   $('#q').addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => { state.q = $('#q').value.trim(); commit(false); }, 200); });
   $('#sort').addEventListener('change', () => { state.sort = $('#sort').value; state.shuffle = null; commit(true); });
+  $('#reshuffle').addEventListener('click', reshuffle);
   $('#currency').addEventListener('change', () => { state.currency = $('#currency').value; save(STORE_KEYS.currency, state.currency); Object.assign(state, { bands: new Set(), min: '', max: '' }); commit(true); });
   $('#view-sites').addEventListener('click', () => { state.view = 'sites'; commit(true); });
   $('#view-all').addEventListener('click', () => { state.view = 'all'; commit(true); });
