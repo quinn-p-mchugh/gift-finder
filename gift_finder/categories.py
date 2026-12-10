@@ -9,6 +9,11 @@ A product close to nothing is "Other item"; a shop find that is a whole store
 is "Whole shop or store". Finds of other kinds get the groups listed in the
 rules file ("Apps & software", "Creator memberships").
 
+The kind is decided earlier (``detect`` and ``tidy``); filing never changes
+it. Shopify's taxonomy is used for shop items only: it has no categories
+for donations, memberships or tips, and those finds have no product name to
+compare with it. README.md, "How finds are grouped", explains the approach.
+
 This runs when the reports are written, so ``--report-only`` files old
 results too. The model is downloaded once, at a pinned revision, and cached
 by Hugging Face; without it, rules still apply and other products are

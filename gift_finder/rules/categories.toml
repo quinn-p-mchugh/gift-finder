@@ -1,10 +1,19 @@
 # What each find is, one level below its kind, for the report's "What it is"
-# filter. Products are filed in Shopify's Standard Product Taxonomy
-# (gift_finder/data/shopify_categories.txt, MIT licence,
-# https://github.com/Shopify/product-taxonomy); other kinds have the groups
-# listed under [[group]].
+# filter. README.md ("How finds are grouped") explains the approach.
 #
-# How a product is filed, first match wins:
+# The kind is decided before this file is used (rules/platforms.toml,
+# rules/phrases.toml, and [shopify_types] and [[product_kind]] in
+# rules/crawl.toml). Nothing here changes a kind: it only picks a group
+# inside it.
+#
+# Shop items ("Shop / merch (physical)") are filed in Shopify's Standard
+# Product Taxonomy (gift_finder/data/shopify_categories.txt, MIT licence,
+# https://github.com/Shopify/product-taxonomy). Other kinds use the groups
+# under [[group]] below, because Shopify's taxonomy has no categories for
+# donations, memberships, tips and the like, and their finds have no product
+# name to compare with it.
+#
+# How a shop item is filed, first match wins:
 # 1. a [[product]] rule below whose pattern matches "title | product type";
 # 2. otherwise the closest Shopify category by meaning (model2vec), when it is
 #    close enough (min_score);
@@ -23,8 +32,15 @@ revision = 'bf8b056651a2c21b8d2565580b8569da283cab23'
 # Cosine similarity below which a product is "Other item" instead of a guess.
 min_score = 0.45
 
-# Top-level Shopify groups a physical product is never filed in: they are
-# other kinds of find, or no kind at all.
+# Shopify categories a shop item is never filed in. The model picks the
+# closest category name, so a "Gift Box" could land in Gift Cards. Left out:
+# - things that are their own kind in gift-finder (gift cards, services,
+#   software, online courses, event tickets): a real one gets that kind
+#   before this file is used, so a shop item filed there would be wrong;
+# - things that are not physical items (podcasts, printables);
+# - things that are not products (add-ons such as warranties and shipping
+#   insurance, and "Uncategorized").
+# A category listed here excludes everything under it too.
 exclude = [
     'Gift Cards',
     'Product Add-Ons',

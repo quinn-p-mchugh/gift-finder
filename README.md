@@ -207,37 +207,82 @@ home page), `robots` (robots.txt disallows it), `blocked`, `dead`,
 
 ## How finds are grouped
 
-Every find has a kind ("Donation", "Shop / merch (physical)") and, below it,
-a group (`category`).
+Every find has a **kind** ("Donation", "Shop / merch (physical)") and, under
+it, a **group** (`category` in `gift_finds.db`). The **What it is** filter
+shows both: press ▸ next to a kind to see its groups.
 
-- **Products** are sorted into
+### Step 1: the kind
+
+The kind comes from how the find was found: the platform (Patreon is a
+membership), the words on the link or button ("Donate"), the store's own
+product type ("Booklet" is a book), and the `[[product_kind]]` rules in
+`gift_finder/rules/crawl.toml` (a product called "Monthly Print & Digital"
+is a membership). See [What it looks for](#what-it-looks-for).
+
+### Step 2: the group
+
+The group is picked inside the kind. It never changes the kind: if a find
+is filed under the wrong kind, fix step 1, not step 2.
+
+- **Shop items** are sorted into
   [Shopify's Standard Product Taxonomy](https://github.com/Shopify/product-taxonomy),
   an open (MIT) list of about 14,600 product categories that Shopify
   maintains and releases every few months. The report shows the first two
-  levels ("Home & garden > Plants"); `shopify_category` in `gift_finds.db`
-  keeps the full path. A copy is bundled in
-  `gift_finder/data/shopify_categories.txt`, and a monthly GitHub Action
-  opens a pull request when Shopify releases a new version.
-- A product is first checked against the rules in
-  `gift_finder/rules/categories.toml` ("tee" or "hoodie" is a clothing top,
-  "sticker" a decorative sticker). The rest are matched by meaning with
-  [model2vec](https://github.com/MinishLab/model2vec) and the
-  `minishlab/potion-base-8M` model: the product's name (and the store's own
-  product type) is compared with every category's name, and the closest
-  wins. Products that match nothing closely enough are "Other item"; a shop
-  found as a whole is "Whole shop or store".
-- **Everything else** (donations, memberships, events, and so on) is grouped
-  by the platform or words that found it, with the rules in the same file:
-  ActBlue is a political campaign, Patreon a creator membership.
+  levels ("Home & garden > Plants"); `shopify_category` keeps the full path.
+  1. A rule in `gift_finder/rules/categories.toml` is tried first ("tee"
+     or "hoodie" is a clothing top, "sticker" a decorative sticker). Rules
+     exist for words the model reads the wrong way.
+  2. Otherwise [model2vec](https://github.com/MinishLab/model2vec) with the
+     `minishlab/potion-base-8M` model compares the product's name (and the
+     store's product type) with the name of every Shopify category, by
+     meaning, and picks the closest.
+  3. If nothing is close enough, the item is "Other item". A shop found as a
+     whole, not one item, is "Whole shop or store".
+- **Every other kind** is grouped by the platform or words that found it,
+  with the `[[group]]` rules in the same file: ActBlue is "Political
+  campaigns", Patreon "Creator memberships". Books use Shopify's names
+  ("Books", "Magazines & newspapers").
 
-On 107 real products the bundled rules and model filed 98 in the right
-group, 7 as "Other item", and 2 in a wrong one. Those examples were also
-used to write the rules, so expect more mistakes on new products. A wrong
-group never hides a find: it is always under its kind. Fix one with a rule
-(see CONTRIBUTING.md).
+### Why Shopify's categories are used only for shop items
 
-If the model cannot be downloaded, products are filed by the rules alone
-and the rest are "Other item".
+Shopify's taxonomy lists products. Most kinds are not products, and the
+rest do not have useful groups in it:
+
+| Kind | In Shopify's taxonomy |
+| --- | --- |
+| Donation, Membership, Tip, Sponsorship, Newsletter, Crowdfunding | Not at all |
+| Course, Tickets / event, Gift option | One category each ("Online Courses", "Event Tickets", "Gift Cards"), with nothing under it |
+| Book | Print, e-book or audiobook, which finds rarely say |
+| Coaching / service | By industry (legal, tax, real estate), which finds rarely say |
+| Digital product | By subject (AI, antivirus software), which a "Google Play" link does not say |
+
+Sorting by meaning also needs a name to compare. Shop items have one
+("Organic Cotton Duvet Cover"); most other finds only have a platform or a
+button ("Donate", "Upgrade to Pro"). Their own words are the better guide.
+
+For the same reason, the model never files a shop item in the Shopify
+categories that are other kinds here (gift cards, services, software,
+online courses, event tickets), that are not physical (podcasts,
+printables), or that are not products (add-ons such as warranties and
+shipping insurance, and "Uncategorized"). These are listed under `exclude`
+in `categories.toml`. A real gift card or course gets its own kind in step
+1; a shop item whose name only sounds like one ("Gift Box") must not end up
+as "Shop / merch (physical) > Gift cards".
+
+### How well it works
+
+On 107 real products the rules and model filed 98 in the right group, 7 as
+"Other item", and 2 in a wrong one. Those examples were also used to write
+the rules, so expect more mistakes on new products: in a check of 40 others,
+31 were right, 5 "Other item", and 3 or 4 wrong. A wrong group never hides a
+find, because it still counts under its kind. Fix one with a rule (see
+CONTRIBUTING.md).
+
+The model is downloaded once (about 30 MB) and pinned to one version, so
+the same product is always filed the same way. If it cannot be downloaded,
+shop items are filed by the rules alone and the rest are "Other item". A
+monthly GitHub Action opens a pull request when Shopify releases a new
+taxonomy.
 
 ## What it looks for
 

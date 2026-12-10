@@ -72,7 +72,7 @@ The rules are TOML files in `gift_finder/rules/`. Each one explains its fields a
 | A link to a platform's own page (its terms, sign-up or home page) is reported | `rules/crawl.toml` | Add the path to `platform_site_pages` |
 | A Shopify product is filed as a physical item but is a course, book or ticket | `rules/crawl.toml` | Add its product type's word to the right list in `[shopify_types]` |
 | Any product is filed as a physical item but is a membership, book, template or other kind | `rules/crawl.toml` | Add a `[[product_kind]]` with a `name`, `link` or `host` pattern (and `unless` for merch it must skip) |
-| A product is in the wrong group of **What it is** | `rules/categories.toml` | Add a `[[product]]` whose `pattern` matches its name and whose `category` is a full path from `gift_finder/data/shopify_categories.txt`. Add the product to `tests/category_examples.toml` |
+| A product is in the wrong group of **What it is** (its kind is right) | `rules/categories.toml` | Add a `[[product]]` whose `pattern` matches its name and whose `category` is a full path from `gift_finder/data/shopify_categories.txt`. Add the product to `tests/category_examples.toml` |
 | A donation, membership or other find is in the wrong group | `rules/categories.toml` | Change or add a `[[group]]`; the first match for a kind wins |
 | A discount ("Save $20", "$10 off") is shown as the price | `rules/crawl.toml` | Add the word to `discount_before` or `discount_after` |
 | Different people's pages on one host share one row | `rules/hosts.toml` | Add the host to `multi_tenant`, and a path word that is not a name (`/c/`, `/user/`) to `owner_containers` |
