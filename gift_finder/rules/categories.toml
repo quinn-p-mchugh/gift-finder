@@ -1,0 +1,333 @@
+# What each find is, one level below its kind, for the report's "What it is"
+# filter. Products are filed in Shopify's Standard Product Taxonomy
+# (gift_finder/data/shopify_categories.txt, MIT licence,
+# https://github.com/Shopify/product-taxonomy); other kinds have the groups
+# listed under [[group]].
+#
+# How a product is filed, first match wins:
+# 1. a [[product]] rule below whose pattern matches "title | product type";
+# 2. otherwise the closest Shopify category by meaning (model2vec), when it is
+#    close enough (min_score);
+# 3. otherwise "Other item".
+#
+# Add a [[product]] rule only for a real product that step 2 files wrongly,
+# and pin it with an example in tests/category_examples.toml. Name the
+# category by its full Shopify path; a test checks that it exists, so a
+# rename in a new taxonomy release shows up as a failing test.
+
+[model]
+# A static embedding model (MIT licence), pinned to one revision so a report
+# files the same finds the same way until this is changed on purpose.
+name = 'minishlab/potion-base-8M'
+revision = 'bf8b056651a2c21b8d2565580b8569da283cab23'
+# Cosine similarity below which a product is "Other item" instead of a guess.
+min_score = 0.45
+
+# Top-level Shopify groups a physical product is never filed in: they are
+# other kinds of find, or no kind at all.
+exclude = [
+    'Gift Cards',
+    'Product Add-Ons',
+    'Services',
+    'Software',
+    'Uncategorized',
+    'Media > Online Courses',
+    'Media > Podcasts & Live Streams',
+    'Media > Printables',
+    'Arts & Entertainment > Event Tickets',
+]
+
+# Shown for a shop find that is a whole store, not one item ("Shopify store").
+store = 'Whole shop or store'
+# Shown for a product nothing above could file.
+other = 'Other item'
+
+# ---------------------------------------------------------------------------
+# Products: words the model reads the wrong way ("squash" the sport,
+# "mug" of coffee). Patterns are case-insensitive regular expressions.
+# ---------------------------------------------------------------------------
+
+[[product]]
+pattern = '\b(stickers?|decals?)\b'
+category = 'Arts & Entertainment > Hobbies & Creative Arts > Arts & Crafts > Art & Crafting Materials > Embellishments & Trims > Decorative Stickers'
+
+[[product]]
+pattern = '\b(mugs?|tumblers?|water bottles?)\b'
+category = 'Home & Garden > Kitchen & Dining > Tableware > Drinkware'
+
+[[product]]
+pattern = '\b(tees?|t-?shirts?|tee shirts?|(tank|muscle tank) tops?|muscle tanks?|long[- ]?sleeves?|crop tops?|shirts?)\b'
+category = 'Apparel & Accessories > Clothing > Clothing Tops'
+
+[[product]]
+pattern = '\b(hoodies?|hooded sweatshirts?|sweatshirts?|crewnecks?|crew necks?|pullovers?)\b'
+category = 'Apparel & Accessories > Clothing > Clothing Tops'
+
+[[product]]
+pattern = '\b(hats?|beanies?|toques?|(baseball|trucker|dad|bucket|snapback) caps?)\b'
+category = 'Apparel & Accessories > Clothing Accessories > Hats'
+
+[[product]]
+pattern = '\b(tote bags?|(?<!yard )totes?)\b'
+category = 'Luggage & Bags > Tote Bags'
+
+[[product]]
+pattern = '\b(posters?|art prints?)\b'
+category = 'Home & Garden > Decor > Artwork > Posters, Prints, & Visual Artwork'
+
+[[product]]
+# "2-Pin" or "4 pin" is a connector, not a badge.
+pattern = '(?<![\d-])(?<!\d )\b(pins?|pin sets?|enamel pins?|lapel pins?)\b'
+category = 'Apparel & Accessories > Jewelry > Brooches & Lapel Pins'
+
+[[product]]
+pattern = '\b(squash|cabbage|lettuce|kale|radish(es)?|beets?|carrots?|shallots?|celeriac|radicchio)\b'
+category = 'Food, Beverages & Tobacco > Food Items > Fruits & Vegetables > Fresh & Frozen Vegetables'
+
+[[product]]
+pattern = '\b(window clings?)\b'
+category = 'Home & Garden > Decor'
+
+[[product]]
+pattern = '\b(scarf|scarves|shawls?)\b'
+category = 'Apparel & Accessories > Clothing Accessories > Scarves & Shawls'
+
+[[product]]
+pattern = '\bbandanas?\b'
+category = 'Apparel & Accessories > Clothing Accessories > Bandanas & Headties'
+
+[[product]]
+pattern = '\bornaments?\b'
+category = 'Home & Garden > Decor > Seasonal & Holiday Decorations > Holiday Ornaments'
+
+[[product]]
+pattern = '\blunch (bags?|boxes?|totes?)\b'
+category = 'Home & Garden > Kitchen & Dining > Food & Beverage Carriers > Lunch Boxes & Totes'
+
+[[product]]
+pattern = '\b(dog|cat|pet) (toys?|beds?|bowls?|collars?|leash(es)?|treats?)\b'
+category = 'Animals & Pet Supplies > Pet Supplies'
+
+# A store's type for seed packets ("Vegetable Seeds"); "with pumpkin seeds"
+# in a snack's name is food.
+[[product]]
+pattern = '\|\s*[\w ]*\bseeds\s*$'
+category = 'Home & Garden > Plants > Seeds, Bulbs & Accessories > Seeds & Seed Tape'
+
+[[product]]
+pattern = '\b(cactus|cacti|succulents?|air plants?)\b'
+category = 'Home & Garden > Plants > Indoor & Outdoor Plants > Succulents & Cacti'
+
+[[product]]
+pattern = '\b(bikes?|bicycles?|cycling|fahrrad\w*)\b'
+category = 'Sporting Goods > Outdoor Recreation > Cycling'
+
+[[product]]
+pattern = '\b(handheld|neck|desk|portable) fans?\b'
+category = 'Home & Garden > Household Appliances > Climate Control Appliances > Fans'
+
+[[product]]
+pattern = '\b(cacao|cocoa|chocolate)\b'
+category = 'Food, Beverages & Tobacco > Food Items > Candy & Chocolate'
+
+[[product]]
+pattern = '\b(power stations?|power banks?|battery backups?)\b'
+category = 'Electronics > Electronics Accessories > Power'
+
+[[product]]
+pattern = '\bcameras?\b'
+category = 'Cameras & Optics > Cameras'
+
+[[product]]
+pattern = '\btable runners?\b'
+category = 'Home & Garden > Linens & Bedding > Table Linens > Table Runners'
+
+[[product]]
+pattern = '\b(fitted sheets?|bed ?sheets?|duvet( covers?)?|pillow ?cases?|bedspreads?|mattress covers?)\b'
+category = 'Home & Garden > Linens & Bedding > Bedding'
+
+[[product]]
+pattern = '\bbeds?\b'
+category = 'Furniture > Beds & Accessories > Beds & Bed Frames'
+
+[[product]]
+pattern = '\btables?\b(?! ?(pads?|tops?|cloths?|linens?))'
+category = 'Furniture > Tables'
+
+# ---------------------------------------------------------------------------
+# Groups of finds that are not physical products. Each [[group]] files finds
+# of one kind whose "label | title" matches its pattern; the first match wins
+# and a find matching none has no group. Kinds use the short names of
+# rules/platforms.toml.
+# ---------------------------------------------------------------------------
+
+[[group]]
+kind = 'digital'
+name = 'Apps & software'
+pattern = '^(App Store|Google Play|App:)'
+
+[[group]]
+kind = 'digital'
+name = 'Video games'
+pattern = '^(Steam|itch\.io|GOG|Humble Bundle)\b'
+
+[[group]]
+kind = 'digital'
+name = '3D models'
+pattern = '3D (models|designer)'
+
+[[group]]
+kind = 'digital'
+name = 'Music & audio'
+pattern = '^Bandcamp\b'
+
+[[group]]
+kind = 'digital'
+name = 'Downloads, templates & tools'
+pattern = '.'
+
+[[group]]
+kind = 'book'
+name = 'Magazines & newspapers'
+pattern = '\b(magazines?|newspapers?|single issue|zines?)\b'
+
+[[group]]
+kind = 'book'
+name = 'Books'
+pattern = '.'
+
+[[group]]
+kind = 'course'
+name = 'Online courses'
+pattern = '^(Thinkific|Kajabi|Teachable|Udemy|Maven|MasterClass|Podia)\b|\bonline\b'
+
+[[group]]
+kind = 'event'
+name = 'Trips, tours & retreats'
+pattern = '^Trip / tour / retreat'
+
+[[group]]
+kind = 'event'
+name = 'Markets & pop-ups'
+pattern = '^Market / pop-up'
+
+[[group]]
+kind = 'event'
+name = 'Classes & workshops'
+pattern = '\b(workshops?|classes|class|training|lessons?|soldering)\b'
+
+[[group]]
+kind = 'event'
+name = 'Events & tickets'
+pattern = '.'
+
+[[group]]
+kind = 'service'
+name = 'Creative commissions'
+pattern = '^Commissions'
+
+[[group]]
+kind = 'service'
+name = 'Coaching & consulting'
+pattern = '.'
+
+[[group]]
+kind = 'membership'
+name = 'Creator memberships'
+pattern = '^(Patreon|SubscribeStar|Twitch)\b'
+
+[[group]]
+kind = 'membership'
+name = 'Clubs & communities'
+pattern = '\bcommunity\b'
+
+[[group]]
+kind = 'membership'
+name = 'Paid plans & upgrades'
+pattern = '^Paid plan'
+
+[[group]]
+kind = 'membership'
+name = 'Publications'
+pattern = '^(Paid subscription|Subscription)\b|\b(magazine|journal|print)\b'
+
+[[group]]
+kind = 'membership'
+name = 'Organization memberships'
+pattern = '.'
+
+[[group]]
+kind = 'gift'
+name = 'Gift cards & vouchers'
+pattern = '\bgift ?cards?\b|\bvouchers?\b|\bcertificates?\b|\be-?gift\b'
+
+[[group]]
+kind = 'gift'
+name = 'Gift subscriptions & memberships'
+pattern = '\b(subscriptions?|memberships?)\b'
+
+[[group]]
+kind = 'gift'
+name = "Gifts in someone's name"
+pattern = '\bin (someone|their|your|his|her)[^|]*(honou?r|name|memory)\b|\btribute\b'
+
+[[group]]
+kind = 'gift'
+name = 'Gift boxes'
+pattern = '\bgift (box|bag|basket)'
+
+[[group]]
+kind = 'gift'
+name = 'Other ways to give'
+pattern = '.'
+
+[[group]]
+kind = 'tip'
+name = 'Tip jars'
+pattern = '^(Ko-fi|Buy Me a Coffee|Tip / club)\b'
+
+[[group]]
+kind = 'tip'
+name = 'Payment apps'
+pattern = '^(PayPal\.me|Venmo|Cash App)\b'
+
+[[group]]
+kind = 'tip'
+name = 'Web Monetization'
+pattern = '^Web Monetization'
+
+[[group]]
+kind = 'donation'
+name = 'Political campaigns'
+pattern = '^ActBlue\b'
+
+[[group]]
+kind = 'donation'
+name = 'Personal fundraisers'
+pattern = '^(GoFundMe|PayPal fundraiser|Tiltify)\b'
+
+[[group]]
+kind = 'donation'
+name = 'Nonprofits & causes'
+pattern = '.'
+
+[[group]]
+kind = 'sponsor'
+name = 'Open-source projects'
+pattern = '^(Open Collective|Polar|Liberapay|GitHub Sponsors)\b'
+
+[[group]]
+kind = 'sponsor'
+name = 'Events & organizations'
+pattern = '.'
+
+[[product]]
+# Records: "Hope Against Hope LP" (Catharsis, crimethinc.com).
+pattern = '\b(LPs?|vinyl records?|12" vinyl|7" single)\b'
+category = 'Media > Music & Sound Recordings > Vinyl'
+
+[[product]]
+# "Earth Pathways Diary 2027" (resurgence.org).
+pattern = '\b(diar(y|ies)|planners?|(wall|desk) calendars?)\b'
+category = 'Office Supplies > Filing & Organization > Calendars, Organizers & Planners'
+

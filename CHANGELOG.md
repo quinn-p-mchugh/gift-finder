@@ -6,6 +6,8 @@ All notable changes, newest first. The format follows [Keep a Changelog](https:/
 
 ### Changed
 
+- The **What it is** filter opens into groups. Products are sorted into [Shopify's Standard Product Taxonomy](https://github.com/Shopify/product-taxonomy) (rules in `gift_finder/rules/categories.toml` first, then the model2vec `minishlab/potion-base-8M` embedding model), and other kinds into groups such as "Political campaigns" or "Creator memberships". `gift_finds.db` gains `category` and `shopify_category`. A monthly workflow opens a pull request when Shopify releases a new taxonomy.
+
 - `report.html` is redesigned for browsing. Finds are grouped by site (or listed together with **All finds**), with clearer cards, removable chips for the filters in use, filters kept in the page address (Back undoes one), plain-language filter names, less-used filters under **More filters**, a "How to use this page" guide, and dark mode that follows the system setting.
 - Each filter has an **i** button that opens an explanation of the filter and each of its options in plain words, next to the filter (a native popover, placed with Floating UI), not in a dialog that would cover the options.
 - Finds have specific titles: the product or event name, the link's text, or the words that matched ("Buy the book"), instead of the rule that found them ("Book").
@@ -36,6 +38,7 @@ All notable changes, newest first. The format follows [Keep a Changelog](https:/
 
 ### Fixed
 
+- A snippet that is a single long link (senja.io's Google Play link) no longer stops the report from being written.
 - Snippets no longer start or end mid-word.
 - The README said results are ranked. They are not: finds are browsed with filters.
 - Using a browser session before starting it raises a clear error instead of failing on `None`.

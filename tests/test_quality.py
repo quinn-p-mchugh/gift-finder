@@ -271,6 +271,12 @@ def test_snippets_are_cut_at_whole_words():
     assert trimmed.startswith("…the same belief") and trimmed.endswith("…")
 
 
+def test_a_snippet_that_is_one_long_link_is_kept():
+    """senja.io's snippet was a bare Google Play link, one lowercase word."""
+    link = "https://play.google.com/store/apps/details?id=com.roehl.habitkit&hl=en&gl=US"
+    assert trim_snippet(link) == link
+
+
 # -- prices and rates -----------------------------------------------------------------
 
 

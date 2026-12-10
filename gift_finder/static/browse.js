@@ -15,6 +15,7 @@ const GROUP_PREVIEW = 3;
 const PAGE = { sites: 30, all: 60 };
 const VALUES_SHOWN = 12;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const SEP = ' > '; // joins the levels of "What it is" (kind > group > subgroup)
 const STORE_KEYS = { shortlist: 'gift-finder:shortlist', hidden: 'gift-finder:hidden', currency: 'gift-finder:currency' };
 
 const $ = s => document.querySelector(s);
@@ -40,12 +41,15 @@ FINDS.forEach((f, i) => {
   f.id = i + 1; // itemsjs loses an item whose id is 0
   f.key = `${f.site}|${f.title}|${f.link}`;
   f.folders = f.folder ? String(f.folder).split(' | ') : [];
+  // Every level a find sits in, so ticking "Shop" or "Shop > Clothing" both find it.
+  const levels = [f.kind, ...(f.category ? String(f.category).split(SEP) : [])];
+  f.kind_paths = levels.map((_, i) => levels.slice(0, i + 1).join(SEP));
   f.amount = f.price_amount === null || f.price_amount === '' ? null : Number(f.price_amount);
 });
-const facetFields = FACETS.map(f => (f.multi ? `${f.key}s` : f.key));
+const facetFields = FACETS.map(f => (f.tree ? `${f.key}_paths` : f.multi ? `${f.key}s` : f.key));
 const engine = itemsjs(FINDS, {
   aggregations: Object.fromEntries(FACETS.map((f, i) => [facetFields[i], { conjunction: false, size: 5000 }])),
-  searchableFields: ['title', 'snippet', 'site_name', 'saved_title', 'folder', 'kind', 'platform', 'matched'],
+  searchableFields: ['title', 'snippet', 'site_name', 'saved_title', 'folder', 'kind', 'category', 'platform', 'matched'],
 });
 const fieldOf = key => facetFields[FACETS.findIndex(f => f.key === key)];
 
@@ -54,7 +58,7 @@ const state = {
   q: '', view: 'sites', sort: 'saved', currency: SETTINGS.currency,
   filters: {}, bands: new Set(), min: '', max: '', shortlistOnly: false, showHidden: false,
   open: new Set(FACETS.filter(f => f.open).map(f => f.key).concat(['price'])),
-  expanded: new Set(), allValues: new Set(), shown: 0, shuffle: null,
+  expanded: new Set(), allValues: new Set(), branches: new Set(), shown: 0, shuffle: null,
 };
 
 // ---------------------------------------------------------------- money
@@ -292,7 +296,50 @@ function facetBox(facet, inner, count) {
       ${clear}<button class=info popovertarget="tip-${esc(facet.key)}" aria-label="About ${esc(facet.title)}">i</button></div>
     <fieldset ${open ? '' : 'hidden'}><legend class=vh>${esc(facet.title)}</legend>${inner}</fieldset></div>`;
 }
+// ---------------------------------------------------------------- tree filter
+// "What it is" nests groups under each kind. A group's options show when its
+// ▸ button is pressed, and only when it splits into two or more groups with
+// finds. Ticking a group replaces its kind (or a wider group) in the filter,
+// so it narrows; the kind's box then shows as partly ticked.
+const parentOf = path => path.split(SEP).slice(0, -1).join(SEP);
+const lastLevel = path => path.split(SEP).pop();
+function childrenOf(path, counts, selected) {
+  return [...counts.keys()].filter(p => parentOf(p) === path && (counts.get(p) > 0 || selected.has(p)))
+    .sort((a, b) => counts.get(b) - counts.get(a) || a.localeCompare(b));
+}
+function branchHtml(facet, path, counts, selected) {
+  const kids = childrenOf(path, counts, selected);
+  const partial = [...selected].some(v => v.startsWith(path + SEP));
+  const open = state.branches.has(path) || partial;
+  const twisty = kids.length > 1
+    ? `<button class=twisty data-branch="${esc(path)}" aria-expanded=${open} aria-label="${open ? 'Hide' : 'Show'} groups in ${esc(lastLevel(path))}">${open ? '▾' : '▸'}</button>`
+    : '<span class=twisty-space></span>';
+  const box = `<input type=checkbox data-facet="${esc(facet.key)}" value="${esc(path)}" ${selected.has(path) ? 'checked' : ''} ${partial ? 'data-partial' : ''}>`;
+  const row = `<div class=branch>${twisty}<label class="opt${counts.get(path) ? '' : ' zero'}">${box}
+    <span class=label>${esc(lastLevel(path))}</span><span class=n>${counts.get(path) || 0}</span></label></div>`;
+  const inner = kids.length > 1 && open ? `<div class=twig>${kids.map(k => branchHtml(facet, k, counts, selected)).join('')}</div>` : '';
+  return row + inner;
+}
+function treeHtml(facet, buckets) {
+  const selected = state.filters[facet.key] || new Set();
+  const counts = new Map(buckets.map(b => [String(b.key), b.doc_count]));
+  const tops = childrenOf('', counts, selected);
+  if (!tops.length) return '';
+  const all = state.allValues.has(facet.key);
+  const shown = all ? tops : tops.slice(0, VALUES_SHOWN);
+  let inner = tops.length > VALUES_SHOWN ? `<input class=filter-box placeholder="Find a ${esc(facet.title.toLowerCase())}" data-filter-box="${esc(facet.key)}">` : '';
+  inner += shown.map(p => branchHtml(facet, p, counts, selected)).join('');
+  if (tops.length > VALUES_SHOWN) inner += `<button class=show-more-values data-all="${esc(facet.key)}">${all ? 'Show fewer' : `Show all ${tops.length}`}</button>`;
+  return facetBox(facet, inner, selected.size);
+}
+// Ticking a path drops its wider and narrower paths from the filter.
+function toggleTree(set, path) {
+  if (set.has(path)) { set.delete(path); return; }
+  for (const v of [...set]) if (path.startsWith(v + SEP) || v.startsWith(path + SEP)) set.delete(v);
+  set.add(path);
+}
 function facetHtml(facet, buckets) {
+  if (facet.tree) return treeHtml(facet, buckets);
   const values = facetValues(buckets, facet);
   if (!values.length) return '';
   const all = state.allValues.has(facet.key);
@@ -324,6 +371,7 @@ function renderFilters(aggregations, priceItems) {
   more.push(`<label class=opt><input type=checkbox data-show-hidden ${state.showHidden ? 'checked' : ''}><span class=label>Show hidden finds</span><span class=n>${hiddenCount}</span></label>`);
   const moreOpen = state.open.has('more');
   $('#filters').innerHTML = main.join('') + `<details class=more-filters ${moreOpen ? 'open' : ''}><summary>More filters</summary>${more.join('')}</details>`;
+  document.querySelectorAll('#filters input[data-partial]').forEach(box => { box.indeterminate = true; });
   restoreFocus();
 }
 
@@ -333,7 +381,7 @@ function chipsHtml() {
   const chip = (text, data) => chips.push(`<li><button class=chip ${data} aria-label="Remove filter: ${esc(text)}">${esc(text)}<span aria-hidden=true>×</span></button></li>`);
   if (state.q) chip(`Search: ${state.q}`, 'data-remove=q');
   for (const facet of FACETS) {
-    for (const v of state.filters[facet.key] || []) chip(`${facet.title}: ${(facet.labels && facet.labels[v]) || v}`, `data-remove=facet data-facet="${esc(facet.key)}" data-value="${esc(v)}"`);
+    for (const v of state.filters[facet.key] || []) chip(`${facet.title}: ${(facet.labels && facet.labels[v]) || (facet.tree ? lastLevel(v) : v)}`, `data-remove=facet data-facet="${esc(facet.key)}" data-value="${esc(v)}"`);
   }
   const list = bands();
   for (const b of state.bands) chip(`Price: ${(list.find(x => x.key === b) || { label: b }).label}`, `data-remove=band data-value="${esc(b)}"`);
@@ -487,6 +535,7 @@ function onClick(e) {
   else if (b.dataset.act === 'clear-shortlist' && confirm('Remove every find from your shortlist?')) { shortlist.clear(); save(STORE_KEYS.shortlist, []); render(); }
   else if (b.dataset.group) { toggleIn(state.expanded, b.dataset.group); render(true); }
   else if (b.dataset.toggle) { toggleIn(state.open, b.dataset.toggle); render(); }
+  else if (b.dataset.branch) { toggleIn(state.branches, b.dataset.branch); focusKey = `button[data-branch="${CSS.escape(b.dataset.branch)}"]`; render(); }
   else if (b.dataset.all) { toggleIn(state.allValues, b.dataset.all); render(); }
   else if (b.dataset.clear) {
     if (b.dataset.clear === 'price') Object.assign(state, { bands: new Set(), min: '', max: '' }); else delete state.filters[b.dataset.clear];
@@ -497,7 +546,7 @@ function onChange(e) {
   const t = e.target;
   if (t.dataset.facet && t.type === 'checkbox') {
     const set = state.filters[t.dataset.facet] || (state.filters[t.dataset.facet] = new Set());
-    toggleIn(set, t.value);
+    if (FACETS.find(f => f.key === t.dataset.facet).tree) toggleTree(set, t.value); else toggleIn(set, t.value);
     focusKey = `input[data-facet="${CSS.escape(t.dataset.facet)}"][value="${CSS.escape(t.value)}"]`;
     commit(true);
   } else if (t.dataset.band) { toggleIn(state.bands, t.dataset.band); focusKey = `input[data-band="${t.dataset.band}"]`; commit(true); }
@@ -509,7 +558,7 @@ function onFilterBox(e) {
   if (!box.dataset.filterBox) return;
   state.allValues.add(box.dataset.filterBox);
   const term = box.value.toLowerCase();
-  box.closest('fieldset').querySelectorAll('.opt').forEach(o => { o.hidden = !o.textContent.toLowerCase().includes(term); });
+  box.closest('fieldset').querySelectorAll('.opt').forEach(o => { (o.closest('.branch') || o).hidden = !o.textContent.toLowerCase().includes(term); });
 }
 let typing = null;
 function wire() {

@@ -16,7 +16,9 @@ pipx install git+https://github.com/quinn-p-mchugh/gift-finder   # or: pip insta
 python3 -m playwright install chromium
 ```
 
-Python 3.11 or newer. The only dependency is Playwright.
+Python 3.11 or newer. The first report downloads a small embedding model
+(about 30 MB, once) that sorts products into categories; see
+[How finds are grouped](#how-finds-are-grouped).
 
 ## Give it links
 
@@ -142,6 +144,10 @@ find can be filtered, searched, sorted or shuffled.
     was found and where. Each has an **i** button that explains it and its
     options. Filters in use show as chips you can remove, and the page
     address keeps them, so Back undoes a filter and a bookmark returns to it.
+  - **What it is** opens into groups: press ▸ next to a type, such as
+    "Shop / merch (physical)", to see the groups inside it ("Apparel &
+    accessories", then "Clothing"). Only groups with finds are shown.
+    Ticking a group shows only that group.
   - **Prices in** shows every price in the currency you pick, converted at
     the European Central Bank's daily reference rates (so approximate), with
     the page's own price next to it. The price filter follows the currency.
@@ -167,7 +173,7 @@ Tables in `gift_finds.db`:
 
 | Table | One row per | Useful columns |
 | --- | --- | --- |
-| `finds` | gift or support option | title, kind, price, price_amount, price_currency, price_usd, price_band, giftable, physical, link, saved_title, folder, saved, platform, how_found, scope |
+| `finds` | gift or support option | title, kind, category, shopify_category, price, price_amount, price_currency, price_usd, price_band, giftable, physical, link, saved_title, folder, saved, platform, how_found, scope |
 | `saved_links` | saved link | status, finds, site_wide_finds, note |
 | `sites` | website or creator | status, saved_links, finds, pages_visited |
 | `rates` | currency | per_eur, date, source |
@@ -198,6 +204,40 @@ turned off, a host you skipped, or a page with no owner such as a site's
 home page), `robots` (robots.txt disallows it), `blocked`, `dead`,
 `timeout`, `rate-limited` or `error`. `--retry-failed` retries `blocked`,
 `timeout`, `rate-limited` and `error`.
+
+## How finds are grouped
+
+Every find has a kind ("Donation", "Shop / merch (physical)") and, below it,
+a group (`category`).
+
+- **Products** are sorted into
+  [Shopify's Standard Product Taxonomy](https://github.com/Shopify/product-taxonomy),
+  an open (MIT) list of about 14,600 product categories that Shopify
+  maintains and releases every few months. The report shows the first two
+  levels ("Home & garden > Plants"); `shopify_category` in `gift_finds.db`
+  keeps the full path. A copy is bundled in
+  `gift_finder/data/shopify_categories.txt`, and a monthly GitHub Action
+  opens a pull request when Shopify releases a new version.
+- A product is first checked against the rules in
+  `gift_finder/rules/categories.toml` ("tee" or "hoodie" is a clothing top,
+  "sticker" a decorative sticker). The rest are matched by meaning with
+  [model2vec](https://github.com/MinishLab/model2vec) and the
+  `minishlab/potion-base-8M` model: the product's name (and the store's own
+  product type) is compared with every category's name, and the closest
+  wins. Products that match nothing closely enough are "Other item"; a shop
+  found as a whole is "Whole shop or store".
+- **Everything else** (donations, memberships, events, and so on) is grouped
+  by the platform or words that found it, with the rules in the same file:
+  ActBlue is a political campaign, Patreon a creator membership.
+
+On 107 real products the bundled rules and model filed 98 in the right
+group, 7 as "Other item", and 2 in a wrong one. Those examples were also
+used to write the rules, so expect more mistakes on new products. A wrong
+group never hides a find: it is always under its kind. Fix one with a rule
+(see CONTRIBUTING.md).
+
+If the model cannot be downloaded, products are filed by the rules alone
+and the rest are "Other item".
 
 ## What it looks for
 

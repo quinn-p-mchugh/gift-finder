@@ -187,9 +187,9 @@ def trim_snippet(text: str, limit: int = SNIPPET_LIMIT) -> str:
     if len(text) < 60:
         return text
     words = text.split(" ")
-    if words[0][:1].islower():
+    if words[0][:1].islower() and len(words) > 1:
         words = words[1:]
-        words[0] = "…" + words[0] if words else ""
+        words[0] = "…" + words[0]
     out = " ".join(words)
     if len(out) > limit:
         out = out[:limit].rsplit(" ", 1)[0] + "…"

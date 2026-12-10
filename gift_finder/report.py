@@ -28,6 +28,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 
 from .browse_page import render_browser
+from .categories import categorize
 from .config import KIND_STATUS, NON_PHYSICAL_KINDS
 from .models import Signal, Site, SiteResult
 from .prices import parse_price
@@ -67,7 +68,7 @@ HOW_FOUND = {
 SCHEMA = """
 CREATE TABLE finds (
     id INTEGER PRIMARY KEY,
-    title TEXT, label TEXT, kind TEXT, giftable TEXT, physical TEXT, price TEXT,
+    title TEXT, label TEXT, kind TEXT, category TEXT, shopify_category TEXT, giftable TEXT, physical TEXT, price TEXT,
     price_amount REAL, price_currency TEXT, price_assumed TEXT, {converted} REAL, price_band TEXT,
     link TEXT, found_on TEXT, snippet TEXT, matched TEXT, platform TEXT, how_found TEXT, scope TEXT,
     site TEXT, site_name TEXT, saved_title TEXT, saved_url TEXT, folder TEXT, tags TEXT, saved TEXT
@@ -245,6 +246,7 @@ def find_rows(
     Within a website, a find reached from several rows (a shop page linked
     from two saved pages and from the site-wide check) is one row; saved-page
     rows are listed first so the find points at the most specific saved link.
+    Each find is filed one level below its kind (``categories``).
 
     Args:
         results: Results keyed by row key.
@@ -266,7 +268,9 @@ def find_rows(
                 row["saved_title"] = _join([str(row["saved_title"]), *(b.title for b in marks)])
                 continue
             rows[key] = _find_row(s, site, rates, currency)
-    return list(rows.values())
+    found = list(rows.values())
+    categorize(found)
+    return found
 
 
 def _find_row(signal: Signal, site: Site, rates: Rates, currency: str) -> dict[str, object]:
@@ -432,13 +436,25 @@ def metadata(rates: Rates, currency: str) -> dict:
                 "tables": {
                     "finds": {
                         "description": "One row per gift or support option found.",
-                        "facets": ["kind", "giftable", "physical", "price_band", "folder", "platform", "how_found"],
+                        "facets": [
+                            "kind",
+                            "category",
+                            "giftable",
+                            "physical",
+                            "price_band",
+                            "folder",
+                            "platform",
+                            "how_found",
+                        ],
                         "sort_desc": "saved",
                         "label_column": "title",
                         "size": 50,
                         "fts_table": "finds_fts",
                         "fts_pk": "id",
                         "columns": {
+                            "category": "What it is, one level below its kind. Products follow Shopify's "
+                            "Standard Product Taxonomy, two levels deep.",
+                            "shopify_category": "The product's full Shopify category, when it is a product.",
                             "giftable": "The page offers buying it for someone else (gift card, gift membership).",
                             "physical": "no = digital, membership, course, event or other non-physical option.",
                             "scope": "saved page: found on or from that page; site-wide: from the site's home, "

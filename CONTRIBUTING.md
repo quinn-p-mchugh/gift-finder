@@ -71,6 +71,8 @@ The rules are TOML files in `gift_finder/rules/`. Each one explains its fields a
 | A store platform is reported on a site that sells nothing | `rules/crawl.toml` | Narrow `store_evidence` |
 | A link to a platform's own page (its terms, sign-up or home page) is reported | `rules/crawl.toml` | Add the path to `platform_site_pages` |
 | A Shopify product is filed as a physical item but is a course, book or ticket | `rules/crawl.toml` | Add its product type's word to the right list in `[shopify_types]` |
+| A product is in the wrong group of **What it is** | `rules/categories.toml` | Add a `[[product]]` whose `pattern` matches its name and whose `category` is a full path from `gift_finder/data/shopify_categories.txt`. Add the product to `tests/category_examples.toml` |
+| A donation, membership or other find is in the wrong group | `rules/categories.toml` | Change or add a `[[group]]`; the first match for a kind wins |
 | A discount ("Save $20", "$10 off") is shown as the price | `rules/crawl.toml` | Add the word to `discount_before` or `discount_after` |
 | Different people's pages on one host share one row | `rules/hosts.toml` | Add the host to `multi_tenant`, and a path word that is not a name (`/c/`, `/user/`) to `owner_containers` |
 | Two unrelated subdomains (`ana.example.com`, `bo.example.com`) are treated as one site | `rules/hosts.toml` | Add `example.com` to `shared_suffixes` |
@@ -118,6 +120,8 @@ uv pip compile pyproject.toml --group dev --generate-hashes --universal --python
 To upgrade everything the pins allow, add `--upgrade`. After upgrading Playwright, run `python -m playwright install chromium` for its matching browser. Then run the tests and read the golden-file diff: a new browser can render pages differently.
 
 The vendored JavaScript libraries are upgraded by hand too: `gift_finder/static/vendor/README.md` lists their versions and checksums and says how. A test fails if a file no longer matches its checksum.
+
+The embedding model is pinned to a commit of its Hugging Face repository (`[model]` in `rules/categories.toml`). To upgrade it, change `revision`, run `pytest tests/test_categories.py`, and compare the score. Shopify's taxonomy (`gift_finder/data/shopify_categories.txt`) is updated by a monthly workflow, `.github/workflows/taxonomy.yml`, which opens a pull request; it needs "Allow GitHub Actions to create and approve pull requests" turned on in the repository's Actions settings.
 
 GitHub Actions in `.github/workflows/` are pinned to a full commit, with the version in a comment. Dependabot opens a pull request each month when one has a new release.
 
