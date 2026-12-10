@@ -271,6 +271,15 @@ def test_snippets_are_cut_at_whole_words():
     assert trimmed.startswith("…the same belief") and trimmed.endswith("…")
 
 
+def test_one_word_snippet_is_kept():
+    """A snippet that is one long lowercase word, such as a link's address, crashed the report.
+
+    The run that showed it ended on interfaithamerica.org.
+    """
+    url = "https://interfaithamerica.org/support-interfaith-america-with-a-gift-today/"
+    assert trim_snippet(url) == url
+
+
 # -- prices and rates -----------------------------------------------------------------
 
 

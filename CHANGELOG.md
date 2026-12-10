@@ -37,6 +37,7 @@ All notable changes, newest first. The format follows [Keep a Changelog](https:/
 ### Fixed
 
 - Snippets no longer start or end mid-word.
+- Writing the report no longer crashes with `IndexError` when a snippet is one long word, such as a link's address.
 - The README said results are ranked. They are not: finds are browsed with filters.
 - Using a browser session before starting it raises a clear error instead of failing on `None`.
 - A find with no "how found" value no longer shows empty parentheses ("found on ()") in `report.html`.
