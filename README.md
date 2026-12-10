@@ -1,0 +1,290 @@
+# gift-finder
+
+Find gifts and ways to support the people and organizations you bookmark.
+
+Give gift-finder some links: a list of URLs, a Raindrop.io export or account,
+or your browser's bookmarks. It visits each site with a real browser and
+reports what you could buy, give or join: gift cards and gift memberships,
+memberships and subscriptions, courses and workshops, tickets, coaching,
+digital products, shops, books, tips, donations and sponsorships. Nothing
+is ranked: you browse the finds with filters and search.
+
+## Install
+
+```bash
+pipx install git+https://github.com/quinn-p-mchugh/gift-finder   # or: pip install .
+python3 -m playwright install chromium
+```
+
+Python 3.11 or newer. The only dependency is Playwright.
+
+## Give it links
+
+```bash
+gift-finder https://example.org https://another.example   # URLs or bare domains
+gift-finder links.txt                                      # one URL per line, # comments ok
+cat links.txt | gift-finder -                              # standard input
+```
+
+### Raindrop.io
+
+Either export a CSV (Settings > Backups) and pass the file:
+
+```bash
+gift-finder Raindrop.io-Export.csv
+```
+
+or read your account through the API. Create an app at
+<https://app.raindrop.io/settings/integrations>, copy its **Test token**, then:
+
+```bash
+export RAINDROP_TOKEN=your-test-token
+gift-finder --raindrop                                  # everything except Trash
+gift-finder --raindrop --raindrop-collection "Makers"   # one collection and its subcollections
+```
+
+### Browser bookmarks
+
+gift-finder reads installed browsers directly (it only reads; Firefox's
+database is copied first so a running browser is not disturbed):
+
+```bash
+gift-finder --browser firefox
+gift-finder --browser chrome --browser brave
+gift-finder --browser all
+```
+
+Supported: `chrome`, `chromium`, `brave`, `edge`, `vivaldi`, `opera`,
+`firefox`, `librewolf`, `safari`, on Linux, macOS and Windows. Every
+profile found is read. To read one file instead, pass it as an input or
+with `--browser-file`: Chromium's `Bookmarks`, Firefox's `places.sqlite`,
+or Safari's `Bookmarks.plist` (on macOS, Safari's file needs Full Disk
+Access for your terminal). An HTML bookmark export from any browser works
+too.
+
+Phone bookmarks: Chrome and Firefox sync mobile bookmarks to their
+desktop versions, where gift-finder finds them ("Mobile bookmarks").
+
+All sources can be combined in one run; duplicate links are merged.
+
+## Choose what to check
+
+| Option | What it does |
+| --- | --- |
+| `--exclude-folder NAME` | Leave out a folder (browser) or collection (Raindrop) and everything under it. Repeatable or comma-separated. A plain name matches at any depth; `A/B` (or `A / B`, as Raindrop writes it) matches that path. Alias `--exclude-collection`. |
+| `--only-folder NAME` | Use only these folders or collections. Alias `--only-collection`. |
+| `--skip-domains a.com,b.org` | Hosts to leave out |
+| `--only-domains a.com` | Crawl only these hosts |
+| `--limit 20` | Try a small batch first |
+
+## Crawling
+
+| Option | What it does |
+| --- | --- |
+| `--concurrency 4` | Sites crawled at once |
+| `--per-domain 1` | Sites crawled at once on one domain |
+| `--max-pages 5` | Pages opened per saved link, starting from it (see "How each link is checked") |
+| `--quick` | 2 pages per saved link, no sitemaps or path probing: roughly twice as fast |
+| `--per-site` | One row per website instead of one per saved page |
+| `--delay 1` | Seconds between pages on one site |
+| `--user-agent "..."` | Send your own user-agent string |
+| `--config settings.json` | Add your own platforms, phrases and rules (see below) |
+| `--no-github`, `--no-3d`, `--no-wikipedia`, `--no-short-links`, `--no-youtube-videos`, `--no-sitemap`, `--no-probe`, `--no-link-hubs`, `--no-shopify` | Turn off single features |
+| `--headful` | Show the browser |
+
+Before crawling, gift-finder prints a rough time estimate. Large
+collections take hours (a 19,000-bookmark export is roughly 25 hours, or 12
+with `--quick`), mostly because it visits one site per domain at a time.
+Sites with your newest bookmarks are crawled first, so an early stop still
+covers what you saved recently.
+
+The crawl saves each site as it finishes. Press Ctrl+C once to stop after
+the sites in progress (reports are still written), twice to stop at once.
+Run the same command again to continue. `--retry-failed` tries failed sites
+again; `--report-only` rebuilds the results without crawling; `--browse`
+opens them in Datasette when the run ends.
+
+## How each link is checked
+
+Every saved link is its own row. For a saved page, gift-finder opens that
+page, then follows its most promising links on the same site (gift, shop,
+membership, ticket, course and support pages first), up to `--max-pages`
+pages in total for that link.
+
+Things that belong to the whole website (the home page, the sitemap,
+`/shop`-style pages, a Shopify catalogue, link-in-bio pages) are checked
+once per website, also within `--max-pages`, and shown in a separate
+"site-wide" column on each of that site's rows, so they are not repeated as
+if each page had them. Saving a site's home page makes that check the
+link's own row.
+
+No page is loaded twice in a run. A saved link that is the site's home page
+in another spelling (`http://www.a.org/index.html?utm_source=x` is
+`https://a.org/`) or that redirects to it is checked with a lightweight
+request first and marked `same-as-site`: its row shows the site-wide finds
+and nothing is crawled again. A page another row already read is reused,
+and guessed paths like `/shop` are checked with a HEAD request so a guess
+that does not exist, or that redirects to a page already read, is never
+downloaded.
+Creator and item links (a Patreon page, a course, an app, a YouTube video)
+are matched to their creator or item and checked once.
+
+## Browsing the results (in `gift_finds/`, or `--out DIR`)
+
+Nothing is ranked: more finds does not make a better gift. Instead every
+find can be filtered, searched, sorted or shuffled.
+
+- `report.html`: open it in any web browser. No install, works offline.
+  - Finds are grouped under the site or creator they belong to; **All
+    finds** lists them together.
+  - Filters: what it is, price, whether it is sold as a gift, physical or
+    not, your folder, site, and (under **More filters**) platform, how it
+    was found and where. Each has an **i** button that explains it and its
+    options. Filters in use show as chips you can remove, and the page
+    address keeps them, so Back undoes a filter and a bookmark returns to it.
+  - **Prices in** shows every price in the currency you pick, converted at
+    the European Central Bank's daily reference rates (so approximate), with
+    the page's own price next to it. The price filter follows the currency.
+  - **☆ Shortlist** keeps finds you like; **Copy for Google Sheets** copies
+    them as rows to paste. **Hide** puts away finds that are not useful.
+    Both are kept in your browser only.
+- `gift_finds.db`: the same finds in SQLite, plus every saved link with its
+  status, and a table of sites. Browse it with
+  [Datasette](https://datasette.io) for SQL queries, saved filters, and
+  CSV/JSON export of any filtered view (for example to paste into a
+  spreadsheet):
+
+  ```bash
+  python3 -m pip install datasette
+  datasette gift_finds/gift_finds.db --metadata gift_finds/metadata.json --open
+  ```
+
+  or add `--browse` to the gift-finder command to open it when the run ends.
+- `results.jsonl`, `run.log`: raw saved results (used to resume) and the
+  full log.
+
+Tables in `gift_finds.db`:
+
+| Table | One row per | Useful columns |
+| --- | --- | --- |
+| `finds` | gift or support option | title, kind, price, price_amount, price_currency, price_usd, price_band, giftable, physical, link, saved_title, folder, saved, platform, how_found, scope |
+| `saved_links` | saved link | status, finds, site_wide_finds, note |
+| `sites` | website or creator | status, saved_links, finds, pages_visited |
+| `rates` | currency | per_eur, date, source |
+
+Prices are converted to US dollars by default (`price_usd`). `--currency EUR`
+picks another currency for the database and the page's starting view, and
+`--offline-rates` uses the rates bundled with gift-finder instead of
+downloading the day's rates. A bare "$" on a page is read as US dollars,
+or as the dollar of the site's country (`.ca`, `.au`), and marked
+`price_assumed = yes`.
+
+The finds are cleaned up each time the reports are written: links to a
+platform's own pages (terms, sign-up), text repeated on every page of a
+site, and the same product found several ways each count once or not at
+all. Results saved by an older version get the same clean-up with
+`--report-only`, without crawling again.
+
+`scope` says where a find came from: `saved page` (on or from that page),
+`site-wide` (the site's home, shop or support pages) or `saved link` (the
+saved link is itself the option, such as a Patreon page).
+
+Every link you give appears in `saved_links`. A link that was not crawled
+has a status saying why: `not-crawled` (the site's terms forbid bots),
+`same-as-site` (the link is the site's home page; its finds are the
+site-wide ones), `home-missing` (the home page is gone or not a web page,
+but the site's other pages are still checked), `skipped` (a feature you
+turned off, a host you skipped, or a page with no owner such as a site's
+home page), `robots` (robots.txt disallows it), `blocked`, `dead`,
+`timeout`, `rate-limited` or `error`. `--retry-failed` retries `blocked`,
+`timeout`, `rate-limited` and `error`.
+
+## What it looks for
+
+- Links to about 100 support platforms: Patreon, Ko-fi, Buy Me a Coffee,
+  Substack, Ghost, Steam, itch.io, Bandcamp, Gumroad, course and ticketing
+  platforms, Calendly-style booking, crowdfunding, GitHub Sponsors and more.
+  A saved link that is itself one of these is reported without crawling,
+  one row per creator, shop or item.
+- Page text: gift cards, gift memberships, tickets, registration, coaching,
+  trips, CSA shares, paid plans and similar phrases, with prices.
+- Structured data (JSON-LD products, events, courses, books, apps) and
+  product tags. Past or cancelled events, sold-out products, free apps and
+  product variants are left out.
+- Shopify product lists: real gift cards first, then products; shipping
+  protection, tips, deposits, free and sold-out items are left out.
+- Store platforms (WooCommerce, Squarespace ...) only when a page shows
+  products. Links to other people's articles (a Substack post a blog
+  quotes) are not counted as ways to support the blog; affiliate redirect
+  links are unwrapped to the real shop.
+- Wishlists and registries (Amazon, Throne, Zola ...) linked from a site,
+  gifts made in someone's honor, gift wrapping, commissions, bookable
+  appointments, subscription boxes, recurring prices ("$5/month"), "Buy
+  now" buttons, pop-up markets, and plain pages that list several priced
+  items without shop software.
+- The owner's shops on other hosts named after the site
+  (`remnote.com` to `remnote.myspreadshop.com`). Careers, login, account
+  and help-desk pages are never followed.
+- Sitemaps, likely pages (`/shop`, `/membership`, `/gift-cards`,
+  `/coaching` ...), the owner's other subdomains (`join.example.org`),
+  link-in-bio pages and short links (bit.ly and others).
+- YouTube channels (channel memberships and linked sites); videos, shorts
+  and playlists are resolved to their channel, once per channel.
+- Course, app-store, book and similar item pages (edX, Coursera, Udemy,
+  Google Play, Firefox add-ons, Goodreads ...): each saved page is its own
+  row and only that page is read.
+- GitHub `FUNDING.yml` files and Sponsors pages.
+- Saved 3D models (Printables, MakerWorld, Thangs, Cults, Thingiverse,
+  MyMiniFactory), resolved to the designer once per designer.
+- Wikipedia articles, resolved to the official website.
+- Wayback Machine and AMP cache links, checked against the live site.
+
+## Being a good visitor
+
+- robots.txt is followed for every request, under the agent name
+  `gift-finder`. As the robots standard (RFC 9309) says, a robots.txt that
+  answers with an error such as 403 or 404 means there are no rules. Site owners can opt out with
+  `User-agent: gift-finder` / `Disallow: /`.
+- The browser's user agent ends in `gift-finder/<version>` so owners can
+  see who is visiting.
+- One site per domain at a time by default, with a delay between pages.
+- Sites whose terms of use explicitly forbid bots or automated collection
+  are never requested. Saved links to them are reported from the URL alone
+  (for example, a saved Amazon product is listed as a giftable item).
+  Currently: Amazon, LinkedIn, Facebook, Instagram and X. Their terms are
+  linked in each row's note.
+
+## Settings file
+
+`--config settings.json` adds rules without changing code:
+
+```json
+{
+  "platforms": [{"match": "tipjar.example", "name": "Tip Jar", "kind": "tip", "giftable": false}],
+  "phrases": [{"pattern": "\\bgift an adoption\\b", "kind": "gift", "label": "Gift adoption"}],
+  "skip_hosts": ["intranet.example.org"],
+  "no_crawl": [{"hosts": ["example-social.com"], "owner": "Example Social",
+                "terms_url": "https://example-social.com/terms"}]
+}
+```
+
+Kinds: `gift`, `membership`, `digital`, `course`, `event`, `shop`, `book`,
+`tip`, `donation`, `sponsor`, `crowdfund`, `newsletter`, `service`.
+A `match` with a slash (`example.com/shop/`) matches that path prefix.
+A phrase with `"links_only": true` counts only in link, button and heading
+text, not in body text.
+
+The built-in rules are TOML files in `gift_finder/rules/`, with the same
+fields. To change them for everyone, see
+[CONTRIBUTING.md](CONTRIBUTING.md#fixing-a-find-without-code).
+
+## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the checks CI runs, and
+which file to edit when a find is missing or wrong.
+[ARCHITECTURE.md](ARCHITECTURE.md) explains the modules and a run step by
+step, and [CHANGELOG.md](CHANGELOG.md) lists what changed.
+
+## License
+
+MIT

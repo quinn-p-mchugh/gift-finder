@@ -1,0 +1,510 @@
+{
+ "finds": [
+  {
+   "site": "wikipedia:board_game",
+   "saved_url": "http://127.0.0.10:{port}/wiki/Board_Game",
+   "scope": "saved link",
+   "kind": "Gift option",
+   "label": "Gift card",
+   "title": "Gift cards available",
+   "price": "",
+   "price_amount": "",
+   "price_currency": "",
+   "giftable": "yes",
+   "how_found": "words on the page",
+   "found_on": "http://127.0.0.11:{port}/",
+   "link": "http://127.0.0.11:{port}/"
+  },
+  {
+   "site": "127.0.0.2",
+   "saved_url": "http://127.0.0.2:{port}/shop | http://127.0.0.2:{port}/",
+   "scope": "saved page",
+   "kind": "Tip / one-off support",
+   "label": "Ko-fi",
+   "title": "Ko-fi",
+   "price": "",
+   "price_amount": "",
+   "price_currency": "",
+   "giftable": "no",
+   "how_found": "link to a platform",
+   "found_on": "http://127.0.0.12:{port}/maker",
+   "link": "https://ko-fi.com/maker"
+  },
+  {
+   "site": "127.0.0.13",
+   "saved_url": "http://127.0.0.13:{port}/",
+   "scope": "site-wide",
+   "kind": "Membership / subscription",
+   "label": "Membership",
+   "title": "Become a member",
+   "price": "",
+   "price_amount": "",
+   "price_currency": "",
+   "giftable": "no",
+   "how_found": "words on the page",
+   "found_on": "http://127.0.0.13:{port}/",
+   "link": "http://127.0.0.13:{port}/"
+  },
+  {
+   "site": "127.0.0.14",
+   "saved_url": "http://127.0.0.14:{port}/project/",
+   "scope": "saved page",
+   "kind": "Tip / one-off support",
+   "label": "Ko-fi",
+   "title": "Ko-fi",
+   "price": "",
+   "price_amount": "",
+   "price_currency": "",
+   "giftable": "no",
+   "how_found": "link to a platform",
+   "found_on": "http://127.0.0.14:{port}/project/",
+   "link": "https://ko-fi.com/dev"
+  },
+  {
+   "site": "127.0.0.15",
+   "saved_url": "http://127.0.0.15:{port}/",
+   "scope": "site-wide",
+   "kind": "Membership / subscription",
+   "label": "Patreon",
+   "title": "Patreon",
+   "price": "",
+   "price_amount": "",
+   "price_currency": "",
+   "giftable": "yes",
+   "how_found": "link to a platform",
+   "found_on": "http://127.0.0.15:{port}/",
+   "link": "https://www.patreon.com/breaker"
+  },
+  {
+   "site": "127.0.0.15",
+   "saved_url": "http://127.0.0.15:{port}/",
+   "scope": "site-wide",
+   "kind": "Membership / subscription",
+   "label": "Membership",
+   "title": "Annual membership",
+   "price": "$30/year",
+   "price_amount": "30.0",
+   "price_currency": "USD",
+   "giftable": "no",
+   "how_found": "words on the page",
+   "found_on": "http://127.0.0.15:{port}/join",
+   "link": "http://127.0.0.15:{port}/join"
+  },
+  {
+   "site": "127.0.0.15",
+   "saved_url": "http://127.0.0.15:{port}/",
+   "scope": "site-wide",
+   "kind": "Membership / subscription",
+   "label": "Paid plan",
+   "title": "$30/year",
+   "price": "$30/year",
+   "price_amount": "30.0",
+   "price_currency": "USD",
+   "giftable": "no",
+   "how_found": "words on the page",
+   "found_on": "http://127.0.0.15:{port}/join",
+   "link": "http://127.0.0.15:{port}/join"
+  },
+  {
+   "site": "127.0.0.2",
+   "saved_url": "http://127.0.0.2:{port}/",
+   "scope": "site-wide",
+   "kind": "Shop / merch (physical)",
+   "label": "Shopify store",
+   "title": "Shopify store",
+   "price": "",
+   "price_amount": "",
+   "price_currency": "",
+   "giftable": "no",
+   "how_found": "page tags",
+   "found_on": "http://127.0.0.2:{port}/",
+   "link": "http://127.0.0.2:{port}/"
+  },
+  {
+   "site": "127.0.0.2",
+   "saved_url": "http://127.0.0.2:{port}/",
+   "scope": "site-wide",
+   "kind": "Membership / subscription",
+   "label": "Patreon",
+   "title": "Patreon",
+   "price": "",
+   "price_amount": "",
+   "price_currency": "",
+   "giftable": "yes",
+   "how_found": "link to a platform",
+   "found_on": "http://127.0.0.2:{port}/",
+   "link": "https://www.patreon.com/maker"
+  },
+  {
+   "site": "127.0.0.2",
+   "saved_url": "http://127.0.0.2:{port}/",
+   "scope": "site-wide",
+   "kind": "Membership / subscription",
+   "label": "Membership",
+   "title": "Become a member",
+   "price": "$60/year",
+   "price_amount": "60.0",
+   "price_currency": "USD",
+   "giftable": "no",
+   "how_found": "words on the page",
+   "found_on": "http://127.0.0.2:{port}/membership",
+   "link": "http://127.0.0.2:{port}/membership"
+  },
+  {
+   "site": "127.0.0.2",
+   "saved_url": "http://127.0.0.2:{port}/",
+   "scope": "site-wide",
+   "kind": "Membership / subscription",
+   "label": "Paid plan",
+   "title": "$60/year",
+   "price": "$60/year",
+   "price_amount": "60.0",
+   "price_currency": "USD",
+   "giftable": "no",
+   "how_found": "words on the page",
+   "found_on": "http://127.0.0.2:{port}/membership",
+   "link": "http://127.0.0.2:{port}/membership"
+  },
+  {
+   "site": "127.0.0.2",
+   "saved_url": "http://127.0.0.2:{port}/",
+   "scope": "site-wide",
+   "kind": "Shop / merch (physical)",
+   "label": "Product: Sticker",
+   "title": "Sticker",
+   "price": "3.00",
+   "price_amount": "3.0",
+   "price_currency": "",
+   "giftable": "no",
+   "how_found": "store catalogue",
+   "found_on": "http://127.0.0.2:{port}/products.json",
+   "link": "http://127.0.0.2:{port}/products/sticker"
+  },
+  {
+   "site": "127.0.0.2",
+   "saved_url": "http://127.0.0.2:{port}/",
+   "scope": "site-wide",
+   "kind": "Gift option",
+   "label": "Gift card: Gift Card",
+   "title": "Gift Card",
+   "price": "25.00",
+   "price_amount": "25.0",
+   "price_currency": "",
+   "giftable": "yes",
+   "how_found": "store catalogue",
+   "found_on": "http://127.0.0.2:{port}/products.json",
+   "link": "http://127.0.0.2:{port}/products/gift-card"
+  },
+  {
+   "site": "127.0.0.2",
+   "saved_url": "http://127.0.0.2:{port}/shop | http://127.0.0.2:{port}/",
+   "scope": "saved page",
+   "kind": "Tickets / event",
+   "label": "Link: Tickets",
+   "title": "Link: Tickets",
+   "price": "",
+   "price_amount": "",
+   "price_currency": "",
+   "giftable": "no",
+   "how_found": "short link",
+   "found_on": "http://127.0.0.2:{port}/shop",
+   "link": "http://127.0.0.8:{port}/buy"
+  },
+  {
+   "site": "127.0.0.2",
+   "saved_url": "http://127.0.0.2:{port}/shop | http://127.0.0.2:{port}/",
+   "scope": "saved page",
+   "kind": "Tickets / event",
+   "label": "Tickets / event",
+   "title": "Tickets",
+   "price": "",
+   "price_amount": "",
+   "price_currency": "",
+   "giftable": "no",
+   "how_found": "words on the page",
+   "found_on": "http://127.0.0.2:{port}/shop",
+   "link": "http://127.0.0.7:{port}/abc"
+  },
+  {
+   "site": "127.0.0.2",
+   "saved_url": "http://127.0.0.2:{port}/shop | http://127.0.0.2:{port}/",
+   "scope": "saved page",
+   "kind": "Gift option",
+   "label": "Gift card",
+   "title": "Gift cards available",
+   "price": "$45 per class",
+   "price_amount": "45.0",
+   "price_currency": "USD",
+   "giftable": "yes",
+   "how_found": "words on the page",
+   "found_on": "http://127.0.0.2:{port}/shop",
+   "link": "http://127.0.0.2:{port}/shop"
+  },
+  {
+   "site": "127.0.0.4",
+   "saved_url": "http://127.0.0.4:{port}/",
+   "scope": "site-wide",
+   "kind": "Tickets / event",
+   "label": "Event: Winter Dance",
+   "title": "Winter Dance",
+   "price": "15.00 USD",
+   "price_amount": "15.0",
+   "price_currency": "USD",
+   "giftable": "no",
+   "how_found": "structured data",
+   "found_on": "http://127.0.0.4:{port}/",
+   "link": "http://127.0.0.4:{port}/"
+  },
+  {
+   "site": "127.0.0.4",
+   "saved_url": "http://127.0.0.4:{port}/",
+   "scope": "site-wide",
+   "kind": "Donation",
+   "label": "Donation",
+   "title": "Make a donation",
+   "price": "",
+   "price_amount": "",
+   "price_currency": "",
+   "giftable": "no",
+   "how_found": "words on the page",
+   "found_on": "http://127.0.0.4:{port}/donate",
+   "link": "http://127.0.0.4:{port}/donate"
+  },
+  {
+   "site": "127.0.0.4",
+   "saved_url": "http://127.0.0.4:{port}/events-2026",
+   "scope": "saved page",
+   "kind": "Tickets / event",
+   "label": "Tickets / event",
+   "title": "Buy tickets",
+   "price": "$20 per person",
+   "price_amount": "20.0",
+   "price_currency": "USD",
+   "giftable": "no",
+   "how_found": "words on the page",
+   "found_on": "http://127.0.0.4:{port}/spring-tickets",
+   "link": "http://127.0.0.4:{port}/spring-tickets"
+  },
+  {
+   "site": "model3d:127.0.0.9/1-axolotl",
+   "saved_url": "http://127.0.0.9:{port}/model/1-axolotl",
+   "scope": "saved link",
+   "kind": "Digital product",
+   "label": "3D designer profile",
+   "title": "3D designer profile",
+   "price": "",
+   "price_amount": "",
+   "price_currency": "",
+   "giftable": "no",
+   "how_found": "3D designer profile",
+   "found_on": "http://127.0.0.9:{port}/@maker",
+   "link": "http://127.0.0.9:{port}/@maker"
+  },
+  {
+   "site": "model3d:127.0.0.9/1-axolotl",
+   "saved_url": "http://127.0.0.9:{port}/model/1-axolotl",
+   "scope": "saved link",
+   "kind": "Tip / one-off support",
+   "label": "Ko-fi",
+   "title": "Ko-fi",
+   "price": "",
+   "price_amount": "",
+   "price_currency": "",
+   "giftable": "no",
+   "how_found": "link to a platform",
+   "found_on": "http://127.0.0.9:{port}/@maker",
+   "link": "https://ko-fi.com/maker"
+  },
+  {
+   "site": "model3d:127.0.0.9/1-axolotl",
+   "saved_url": "http://127.0.0.9:{port}/model/1-axolotl",
+   "scope": "saved link",
+   "kind": "Tip / one-off support",
+   "label": "Tip / club",
+   "title": "Tip the designer",
+   "price": "",
+   "price_amount": "",
+   "price_currency": "",
+   "giftable": "no",
+   "how_found": "words on the page",
+   "found_on": "http://127.0.0.9:{port}/@maker",
+   "link": "http://127.0.0.9:{port}/@maker"
+  },
+  {
+   "site": "club.localhost",
+   "saved_url": "http://club.localhost:{port}/",
+   "scope": "site-wide",
+   "kind": "Membership / subscription",
+   "label": "Membership",
+   "title": "Become a member",
+   "price": "",
+   "price_amount": "",
+   "price_currency": "",
+   "giftable": "no",
+   "how_found": "words on the page",
+   "found_on": "http://join.club.localhost:{port}/",
+   "link": "http://join.club.localhost:{port}/"
+  },
+  {
+   "site": "saved:patreon.com/someone",
+   "saved_url": "https://www.patreon.com/someone",
+   "scope": "saved link",
+   "kind": "Membership / subscription",
+   "label": "Patreon",
+   "title": "Patreon",
+   "price": "",
+   "price_amount": "",
+   "price_currency": "",
+   "giftable": "yes",
+   "how_found": "the saved link itself",
+   "found_on": "https://www.patreon.com/someone",
+   "link": "https://www.patreon.com/someone"
+  }
+ ],
+ "saved_links": [
+  {
+   "url": "http://127.0.0.13:{port}/",
+   "site": "127.0.0.13",
+   "status": "ok"
+  },
+  {
+   "url": "http://127.0.0.14:{port}/project/",
+   "site": "127.0.0.14",
+   "status": "ok"
+  },
+  {
+   "url": "http://127.0.0.15:{port}/",
+   "site": "127.0.0.15",
+   "status": "ok"
+  },
+  {
+   "url": "http://127.0.0.2:{port}/",
+   "site": "127.0.0.2",
+   "status": "ok"
+  },
+  {
+   "url": "http://127.0.0.2:{port}/shop",
+   "site": "127.0.0.2",
+   "status": "ok"
+  },
+  {
+   "url": "http://127.0.0.3:{port}/",
+   "site": "127.0.0.3",
+   "status": "blocked"
+  },
+  {
+   "url": "http://127.0.0.4:{port}/",
+   "site": "127.0.0.4",
+   "status": "ok"
+  },
+  {
+   "url": "http://127.0.0.4:{port}/events-2026",
+   "site": "127.0.0.4",
+   "status": "ok"
+  },
+  {
+   "url": "http://127.0.0.4:{port}/start",
+   "site": "127.0.0.4",
+   "status": "same-as-site"
+  },
+  {
+   "url": "http://127.0.0.5:{port}/deep/page",
+   "site": "127.0.0.5",
+   "status": "dead"
+  },
+  {
+   "url": "http://127.0.0.5:{port}/",
+   "site": "127.0.0.5",
+   "status": "home-missing"
+  },
+  {
+   "url": "http://club.localhost:{port}/",
+   "site": "club.localhost",
+   "status": "ok"
+  },
+  {
+   "url": "http://127.0.0.9:{port}/model/1-axolotl",
+   "site": "model3d:127.0.0.9/1-axolotl",
+   "status": "ok"
+  },
+  {
+   "url": "http://127.0.0.9:{port}/model/2-dragon",
+   "site": "model3d:127.0.0.9/2-dragon",
+   "status": "duplicate"
+  },
+  {
+   "url": "http://nope.invalid/",
+   "site": "nope.invalid",
+   "status": "dead"
+  },
+  {
+   "url": "http://nope.invalid/deep/page",
+   "site": "nope.invalid",
+   "status": "dead"
+  },
+  {
+   "url": "https://www.patreon.com/someone",
+   "site": "saved:patreon.com/someone",
+   "status": "ok"
+  },
+  {
+   "url": "http://127.0.0.10:{port}/wiki/Board_Game",
+   "site": "wikipedia:board_game",
+   "status": "ok"
+  }
+ ],
+ "sites": [
+  {
+   "site": "127.0.0.13",
+   "status": "ok"
+  },
+  {
+   "site": "127.0.0.14",
+   "status": "home-missing"
+  },
+  {
+   "site": "127.0.0.15",
+   "status": "ok"
+  },
+  {
+   "site": "127.0.0.2",
+   "status": "ok"
+  },
+  {
+   "site": "127.0.0.3",
+   "status": "blocked"
+  },
+  {
+   "site": "127.0.0.4",
+   "status": "ok"
+  },
+  {
+   "site": "127.0.0.5",
+   "status": "home-missing"
+  },
+  {
+   "site": "club.localhost",
+   "status": "ok"
+  },
+  {
+   "site": "model3d:127.0.0.9/1-axolotl",
+   "status": "ok"
+  },
+  {
+   "site": "model3d:127.0.0.9/2-dragon",
+   "status": "duplicate"
+  },
+  {
+   "site": "nope.invalid",
+   "status": "dead"
+  },
+  {
+   "site": "saved:patreon.com/someone",
+   "status": "ok"
+  },
+  {
+   "site": "wikipedia:board_game",
+   "status": "ok"
+  }
+ ]
+}

@@ -1,0 +1,149 @@
+# Lists of hosts that change how links are planned and crawled.
+
+# Never crawled. Users add more with --skip-domains or a settings file.
+skip = [
+    'localhost',
+]
+
+# Hosts shared by many owners: each owner or item gets its own row, keyed by
+# the owner part of the path (patreon.com/ana, amazon.com/dp/B0...).
+multi_tenant = [
+    'addons.mozilla.org', 'alternativeto.net', 'amazon.ca', 'amazon.co.uk',
+    'amazon.com', 'amazon.de', 'ankiweb.net', 'apps.apple.com',
+    'archive.org', 'beacons.ai', 'bio.link', 'boardgamegeek.com',
+    'bookshop.org', 'bsky.app', 'buymeacoffee.com', 'cal.com',
+    'calendly.com', 'carrd.co', 'chrome.google.com', 'chromewebstore.google.com',
+    'classcentral.com', 'coursera.org', 'cults3d.com', 'docs.google.com',
+    'domestika.org', 'drive.google.com', 'edx.org', 'etsy.com',
+    'eventbrite.com', 'facebook.com', 'flathub.org', 'futurelearn.com',
+    'github.com', 'gofundme.com', 'goodreads.com', 'google.com',
+    'gumroad.com', 'huggingface.co', 'imdb.com', 'indiegogo.com',
+    'instagram.com', 'kaggle.com', 'kickstarter.com', 'ko-fi.com',
+    'letterboxd.com', 'liberapay.com', 'linkedin.com', 'linktr.ee',
+    'lu.ma', 'luma.com', 'makerworld.com', 'masterclass.com',
+    'medium.com', 'myminifactory.com', 'notion.site', 'npmjs.com',
+    'old.reddit.com', 'open.spotify.com', 'opencollective.com', 'patreon.com',
+    'play.google.com', 'podcasts.apple.com', 'printables.com', 'producthunt.com',
+    'pypi.org', 'redbubble.com', 'reddit.com', 'savvycal.com',
+    'sites.google.com', 'skillshare.com', 'skool.com', 'society6.com',
+    'soundcloud.com', 'steamcommunity.com', 'store.steampowered.com', 'subscribestar.com',
+    'substack.com', 'teepublic.com', 'thangs.com', 'thingiverse.com',
+    'threads.net', 'tidycal.com', 'tiktok.com', 'twitter.com',
+    'udemy.com', 'vimeo.com', 'x.com', 'zcal.co',
+]
+
+# Path segments that name a kind of page rather than an owner (patreon.com/c/NAME).
+owner_containers = [
+    '3d-model', 'addon', 'app', 'apps', 'boardgame', 'c',
+    'channel', 'class', 'classes', 'company', 'course', 'courses',
+    'creator', 'creators', 'd', 'designer', 'designers', 'detail',
+    'details', 'dp', 'e', 'f', 'folders', 'id',
+    'in', 'info', 'item', 'items', 'learn', 'list',
+    'listing', 'lists', 'member', 'members', 'micromasters', 'model',
+    'models', 'name', 'o', 'org', 'organizer', 'organizers',
+    'package', 'people', 'place', 'podcast', 'product', 'professional-certificate',
+    'professional-certificates', 'profile', 'profiles', 'project', 'projects', 'r',
+    'school', 'shop', 'shops', 'show', 'specializations', 'title',
+    'u', 'user', 'users', 'xseries',
+]
+
+# Suffixes shared by unrelated tenants: two subdomains of these are different sites.
+shared_suffixes = [
+    'ac.uk', 'bandcamp.com', 'beehiiv.com', 'bigcartel.com',
+    'blogspot.com', 'bubbleapps.io', 'buttondown.email', 'carrd.co',
+    'co.in', 'co.jp', 'co.nz', 'co.uk',
+    'com.au', 'com.br', 'fly.dev', 'ghost.io',
+    'github.io', 'gitlab.io', 'glitch.me', 'gumroad.com',
+    'herokuapp.com', 'itch.io', 'kajabi.com', 'mailchimpsites.com',
+    'myshopify.com', 'neocities.org', 'netlify.app', 'notion.site',
+    'org.au', 'org.uk', 'pages.dev', 'podia.com',
+    'square.site', 'squarespace.com', 'substack.com', 'super.site',
+    'teachable.com', 'thinkific.com', 'thundertix.com', 'ticketspice.com',
+    'tumblr.com', 'vercel.app', 'webflow.io', 'weebly.com',
+    'wixsite.com', 'wordpress.com',
+]
+
+# Link shorteners resolved to where they lead.
+shorteners = [
+    'bit.do', 'bit.ly', 'bitly.com', 'buff.ly', 'cutt.ly',
+    'found.ee', 'geni.us', 'is.gd', 'linkin.bio', 'ow.ly',
+    'rb.gy', 'rebrand.ly', 's.id', 'shor.by', 'shorturl.at',
+    'smarturl.it', 't.ly', 'tiny.cc', 'tinyurl.com',
+]
+
+# Link-in-bio pages followed from a creator's site or channel.
+link_hubs = [
+    'allmylinks.com', 'beacons.ai', 'bio.link', 'campsite.bio',
+    'hoo.be', 'linkin.bio', 'linktr.ee', 'lnk.bio',
+    'msha.ke', 'solo.to', 'taplink.cc',
+]
+
+# Hosts where each saved page is one item (a course, an app, a book): only the
+# saved pages are read.
+items = [
+    'addons.mozilla.org', 'alternativeto.net', 'amazon.com', 'ankiweb.net',
+    'apps.apple.com', 'archive.org', 'boardgamegeek.com', 'chrome.google.com',
+    'chromewebstore.google.com', 'classcentral.com', 'coursera.org', 'docs.google.com',
+    'domestika.org', 'drive.google.com', 'edx.org', 'flathub.org',
+    'futurelearn.com', 'goodreads.com', 'google.com', 'huggingface.co',
+    'imdb.com', 'kaggle.com', 'letterboxd.com', 'masterclass.com',
+    'npmjs.com', 'old.reddit.com', 'open.spotify.com', 'play.google.com',
+    'podcasts.apple.com', 'producthunt.com', 'pypi.org', 'reddit.com',
+    'skillshare.com', 'steamcommunity.com', 'udemy.com', 'vimeo.com',
+]
+
+# 3D-model sites: a saved model leads to its designer.
+model3d = [
+    'cults3d.com', 'makerworld.com', 'myminifactory.com', 'printables.com',
+    'thangs.com', 'thingiverse.com',
+]
+
+youtube = [
+    'm.youtube.com', 'youtu.be', 'youtube.com',
+]
+
+# Sites whose own terms forbid bots or automated collection. Links to them are
+# reported from the address alone and never requested. Add a site only with a
+# link to the clause in its terms.
+
+[[no_crawl]]
+owner = 'Amazon'
+terms_url = 'https://www.amazon.com/gp/help/customer/display.html?nodeId=508088'
+hosts = [
+    'a.co', 'amazon.ae', 'amazon.ca', 'amazon.co.jp',
+    'amazon.co.uk', 'amazon.com', 'amazon.com.au', 'amazon.com.be',
+    'amazon.com.br', 'amazon.com.mx', 'amazon.com.tr', 'amazon.de',
+    'amazon.eg', 'amazon.es', 'amazon.fr', 'amazon.ie',
+    'amazon.in', 'amazon.it', 'amazon.nl', 'amazon.pl',
+    'amazon.sa', 'amazon.se', 'amazon.sg', 'amzn.asia',
+    'amzn.eu', 'amzn.to', 'smile.amazon.com',
+]
+
+[[no_crawl]]
+owner = 'LinkedIn'
+terms_url = 'https://www.linkedin.com/legal/user-agreement'
+hosts = [
+    'linkedin.com', 'lnkd.in',
+]
+
+[[no_crawl]]
+owner = 'Meta (Facebook)'
+terms_url = 'https://www.facebook.com/terms.php'
+hosts = [
+    'facebook.com', 'fb.com', 'fb.me', 'fb.watch',
+    'm.me',
+]
+
+[[no_crawl]]
+owner = 'Meta (Instagram)'
+terms_url = 'https://help.instagram.com/581066165581870'
+hosts = [
+    'instagr.am', 'instagram.com',
+]
+
+[[no_crawl]]
+owner = 'X'
+terms_url = 'https://x.com/en/tos'
+hosts = [
+    'mobile.twitter.com', 't.co', 'twitter.com', 'x.com',
+]

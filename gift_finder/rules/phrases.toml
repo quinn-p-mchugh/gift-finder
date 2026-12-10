@@ -1,0 +1,212 @@
+# Words and phrases that mean something can be bought, given or joined.
+#
+# pattern: a regular expression, case is ignored.
+# links_only: match only link, button and heading texts, not body text.
+#   Use it for common words ("workshop", "donate") that also appear in
+#   articles that sell nothing.
+# Rules are tried in order; a label is reported once per page.
+
+[[phrase]]
+label = 'Gift card'
+kind = 'gift'
+pattern = '\b(buy|purchase|give|send|shop|order|get) (an? |our |e-?)?gift[ -]?(card|certificate|voucher)s?\b|\be-?gift[ -]?cards?\b|\bgift[ -]?(card|certificate|voucher)s? (are )?(available|on sale)\b'
+
+[[phrase]]
+label = 'Gift card'
+kind = 'gift'
+links_only = true
+pattern = '^\s*(e-?)?gift[ -]?(card|certificate|voucher|credit)s?\s*$|\bgift credit\b'
+
+[[phrase]]
+label = "Gift donation in someone's honor"
+kind = 'gift'
+pattern = '\b(tribute|honou?r(ary)?|memorial) (gift|donation)s?\b|\b(give|donate|gift) in (honou?r|memory) of\b|\bmake a (gift|donation) in (honou?r|memory)\b'
+
+[[phrase]]
+label = 'Gift wrapping available'
+kind = 'gift'
+pattern = '\bgift[- ]?wrap(ping|ped)? (is |are )?(available|offered|service)|\bfree gift[- ]?wrap'
+
+[[phrase]]
+label = 'Subscription'
+kind = 'membership'
+links_only = true
+pattern = '^\s*subscriptions?\s*$|\bsubscription box(es)?\b|\bsubscribe (and|&) save\b|\bmonthly box\b|\bgift (a |the )?subscription\b'
+
+[[phrase]]
+label = 'Paid plan'
+kind = 'membership'
+pattern = '(?:US)?\$\s?\d+(?:\.\d{2})?\s?/\s?(?:mo|month|yr|year)\b'
+
+[[phrase]]
+label = 'For sale'
+kind = 'shop'
+links_only = true
+pattern = '^\s*(buy (it )?now|add to (cart|basket|bag)|order now|purchase|buy tickets?)\s*$'
+
+[[phrase]]
+label = 'Bookable service'
+kind = 'service'
+links_only = true
+pattern = '\bbook (an |your )?(appointment|session|class|lesson|treatment|massage|table|tour)\b|^\s*book now\s*$'
+
+[[phrase]]
+label = 'Commissions'
+kind = 'service'
+links_only = true
+pattern = '\bcommissions?\b|\bcommission (a|an|me)\b'
+
+[[phrase]]
+label = 'Art for sale'
+kind = 'shop'
+links_only = true
+pattern = '\boriginals\b|\bavailable (works?|paintings|art(work)?)\b|\bart(work)? for sale\b|\b(shop|buy) (my |the )?(art|prints|originals|paintings)\b'
+
+[[phrase]]
+label = 'Market / pop-up'
+kind = 'event'
+pattern = "\\bpop-?up\\b[^.]{0,30}?\\b(shop|market|gallery|store|sale)\\b|\\bholiday (market|fair|bazaar|sale|shop)\\b|\\b(craft|artisan|makers?'?|art|vegan|farmers'?) (fair|market|bazaar)\\b"
+
+[[phrase]]
+label = 'Gift subscription / membership'
+kind = 'gift'
+pattern = '\bgift (a |an )?(subscription|membership|pass|class|course)s?\b|\bgive (a|the) gift of\b|\b(buy|purchase|send)( it| this)? as a gift\b|\bgift (it|this) to\b'
+
+[[phrase]]
+label = 'Membership'
+kind = 'membership'
+pattern = '\bbecome a (member|patron|supporter|sustainer|subscriber)\b|\bjoin (as a )?member\b|\bmembership (levels|tiers|options|benefits)\b|\b(annual|monthly|household|family|individual|student) membership\b'
+
+[[phrase]]
+label = 'Paid subscription'
+kind = 'membership'
+pattern = '\bpaid subscri(ption|ber)s?\b|\bupgrade to paid\b|\bfounding member\b|\bpremium (plan|membership|tier)\b'
+
+[[phrase]]
+label = 'Pass'
+kind = 'event'
+pattern = '\bseason (pass|tickets?)\b|\bannual pass\b|\bpunch ?card\b|\bclass pass\b'
+
+[[phrase]]
+label = 'Tickets / event'
+kind = 'event'
+pattern = '\bbuy tickets\b|\bget tickets\b|\btickets? (are )?on sale\b'
+
+[[phrase]]
+label = 'Tickets / event'
+kind = 'event'
+links_only = true
+pattern = '\btickets?\b|\brsvp\b'
+
+[[phrase]]
+label = 'Course / workshop'
+kind = 'course'
+pattern = '\benrol+ (now|today|here)\b|\bsign up for (a|the|our|this) (class|course|workshop)\b|\b(upcoming|our|online|paid|live) (courses|classes|workshops)\b'
+
+[[phrase]]
+label = 'Course / workshop'
+kind = 'course'
+links_only = true
+pattern = '^\s*([\w&-]+ ){0,3}(courses?|classes|work ?shops?|masterclass(es)?)\s*$|^\s*(view|explore|browse|see|all) (all |our |upcoming )?(courses|classes|workshops)\b|\bcourse (offerings|catalog(ue)?|diary)\b|\bcohort\b'
+
+[[phrase]]
+label = 'Digital download for sale'
+kind = 'digital'
+pattern = '\b(e-?book|ebook|template|preset|pattern|digital download|printable)s?\b(?=.{0,60}\$)'
+
+[[phrase]]
+label = 'Book'
+kind = 'book'
+pattern = '\bbuy (the|my|our|this) (new )?book\b|\bpre-?order (the|my|our|this) (new )?book\b|\bavailable (now )?(wherever books are sold|at bookshop)\b'
+
+[[phrase]]
+label = 'Book'
+kind = 'book'
+links_only = true
+pattern = '\bbuy the book\b|\bpre-?order\b.*\bbook\b|\bbook\b.*\bpre-?order\b'
+
+[[phrase]]
+label = 'Merch / prints'
+kind = 'shop'
+links_only = true
+pattern = '^(?!.*\b(remove|upload|image|alt text|placeholder)\b).*?(\bmerch(andise)?\b|\bt-?shirts?\b|\bhoodies?\b|\bstickers?\b|\bart prints?\b|\bposters?\b|\bmugs?\b|\btote bags?\b)'
+
+[[phrase]]
+label = 'Merch / prints'
+kind = 'shop'
+links_only = true
+pattern = '\bswag\b|\bmerch (store|shop)\b'
+
+[[phrase]]
+label = 'Sponsorship'
+kind = 'sponsor'
+pattern = '\bsponsor (this|me|us|our)\b|\bbecome a sponsor\b'
+
+[[phrase]]
+label = 'Tip / support'
+kind = 'tip'
+pattern = '\bbuy me a coffee\b|\bleave a tip\b|\bsupport (my|our|this) work\b|\bsupport (us|me|the show|the channel|the project) (on|via|with|through|by)\b|\bsupport independent\b'
+
+[[phrase]]
+label = 'Can be bought as a gift'
+kind = 'gift'
+pattern = '\bgift (credits?|codes?)\b|\bgive (it )?as a gift\b|\bbuy (it |this )?as a gift\b|\bpurchase (it )?(as|for) (a )?gift\b|\bthis is a gift\b|\bsend as a gift\b'
+
+[[phrase]]
+label = 'Coaching / sessions'
+kind = 'service'
+pattern = '\bbook a (free )?(call|session|consultation|discovery call)\b|\b(1:1|1-on-1|one[- ]on[- ]one) (coaching|sessions?|mentoring)\b|\bcoaching (packages?|sessions?|programs?)\b|\bwork with me\b'
+
+[[phrase]]
+label = 'Trip / tour / retreat'
+kind = 'event'
+pattern = '\b(book|join|register for|reserve) (a |our |the |this )?[\w-]* ?(retreat|tour|trip)s?\b|\bguided (trips?|tours?|walks?|hikes?)\b|\bfactory tours?\b|\bclub trips?\b'
+
+[[phrase]]
+label = 'Trip / tour / retreat'
+kind = 'event'
+links_only = true
+pattern = '^\s*((our|upcoming|guided|group|walking|farm|garden|day|field|study|private|public|book a) )?(tours?|trips?|retreats?)( (and|&) (camping|events|retreats|workshops|tours|trips))?\s*$|\b(book|join|reserve) (a |an |our |the )?[\w-]* ?(tour|trip|retreat)s?\b'
+
+[[phrase]]
+label = 'Registration open'
+kind = 'event'
+pattern = '\bregistration (is )?(now )?open\b|\bsign up for (a |the |our )?(class|workshop|course|event|session)s?\b'
+
+[[phrase]]
+label = 'Registration open'
+kind = 'event'
+links_only = true
+pattern = '\bregister (now|today|here)\b|^\s*registration (is )?(now )?open\b|\bregistration opens\b'
+
+[[phrase]]
+label = 'Order online / CSA'
+kind = 'shop'
+pattern = '\bfarm shares?\b|\bproduce (box|share|subscription)s?\b|\bjoin (our|the) CSA\b'
+
+[[phrase]]
+label = 'Order online / CSA'
+kind = 'shop'
+links_only = true
+pattern = '\bCSA\b|\bseed packets?\b|\border (online|now|here)\b'
+
+[[phrase]]
+label = 'Paid plan / upgrade'
+kind = 'membership'
+pattern = '\bupgrade to (pro|premium|plus)\b|\b(pro|premium|plus) plan\b|\bsupporter (tier|plan|edition)\b|\blifetime (licen[cs]e|plan|access)\b'
+
+[[phrase]]
+label = 'Tip / club'
+kind = 'tip'
+pattern = '\btip (the )?designer\b|\bsend a tip\b|\bjoin (my|the) club\b|\bclub membership\b'
+
+[[phrase]]
+label = 'Donation'
+kind = 'donation'
+pattern = '\bmake a (tax[- ]deductible )?donation\b|\bdonate (now|today|here|online)\b'
+
+[[phrase]]
+label = 'Donation'
+kind = 'donation'
+links_only = true
+pattern = '\bdonat(e|ion|ions)\b|\bgive (now|today|online)\b|\bbecome a donor\b|\bmake a gift\b|\bways to give\b'

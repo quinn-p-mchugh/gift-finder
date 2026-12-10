@@ -1,0 +1,684 @@
+# Support and shopping platforms recognized in links.
+#
+# match: a host ("patreon.com", subdomains included) or, with a slash, a
+#   piece of the address ("paypal.com/donate").
+# kind: gift, membership, digital, course, event, shop, book, tip, donation,
+#   sponsor, crowdfund, newsletter or service.
+# giftable: true when the platform lets you buy it for someone else.
+# The first match wins, so put specific entries before general ones.
+
+[[platform]]
+match = 'patreon.com'
+name = 'Patreon'
+kind = 'membership'
+giftable = true
+
+[[platform]]
+match = 'ko-fi.com'
+name = 'Ko-fi'
+kind = 'tip'
+
+[[platform]]
+match = 'buymeacoffee.com'
+name = 'Buy Me a Coffee'
+kind = 'tip'
+
+[[platform]]
+match = 'subscribestar.com'
+name = 'SubscribeStar'
+kind = 'membership'
+
+[[platform]]
+match = 'memberful.com'
+name = 'Memberful'
+kind = 'membership'
+
+[[platform]]
+match = 'nebula.tv'
+name = 'Nebula'
+kind = 'membership'
+giftable = true
+
+[[platform]]
+match = 'floatplane.com'
+name = 'Floatplane'
+kind = 'membership'
+
+[[platform]]
+match = 'curiositystream.com'
+name = 'CuriosityStream'
+kind = 'membership'
+giftable = true
+
+[[platform]]
+match = 'supercast.com'
+name = 'Supercast'
+kind = 'membership'
+
+[[platform]]
+match = 'twitch.tv'
+name = 'Twitch'
+kind = 'membership'
+giftable = true
+
+[[platform]]
+match = 'circle.so'
+name = 'Circle community'
+kind = 'membership'
+
+[[platform]]
+match = 'skool.com'
+name = 'Skool community'
+kind = 'membership'
+
+[[platform]]
+match = 'mightynetworks.com'
+name = 'Mighty Networks'
+kind = 'membership'
+
+[[platform]]
+match = 'substack.com'
+name = 'Substack'
+kind = 'newsletter'
+giftable = true
+
+[[platform]]
+match = 'beehiiv.com'
+name = 'beehiiv'
+kind = 'newsletter'
+
+[[platform]]
+match = 'buttondown.email'
+name = 'Buttondown'
+kind = 'newsletter'
+
+[[platform]]
+match = 'buttondown.com'
+name = 'Buttondown'
+kind = 'newsletter'
+
+[[platform]]
+match = 'ghost.io'
+name = 'Ghost'
+kind = 'newsletter'
+
+[[platform]]
+match = 'kit.com'
+name = 'Kit'
+kind = 'newsletter'
+
+[[platform]]
+match = 'convertkit.com'
+name = 'Kit'
+kind = 'newsletter'
+
+[[platform]]
+match = 'gumroad.com'
+name = 'Gumroad'
+kind = 'digital'
+
+[[platform]]
+match = 'lemonsqueezy.com'
+name = 'Lemon Squeezy'
+kind = 'digital'
+
+[[platform]]
+match = 'payhip.com'
+name = 'Payhip'
+kind = 'digital'
+
+[[platform]]
+match = 'stan.store'
+name = 'Stan'
+kind = 'digital'
+
+[[platform]]
+match = 'itch.io'
+name = 'itch.io'
+kind = 'digital'
+
+[[platform]]
+match = 'store.steampowered.com'
+name = 'Steam'
+kind = 'digital'
+giftable = true
+
+[[platform]]
+match = 'gog.com'
+name = 'GOG'
+kind = 'digital'
+giftable = true
+
+[[platform]]
+match = 'humblebundle.com'
+name = 'Humble Bundle'
+kind = 'digital'
+giftable = true
+
+[[platform]]
+match = 'bandcamp.com'
+name = 'Bandcamp'
+kind = 'digital'
+giftable = true
+
+[[platform]]
+match = 'apps.apple.com'
+name = 'App Store'
+kind = 'digital'
+
+[[platform]]
+match = 'play.google.com/store/apps'
+name = 'Google Play'
+kind = 'digital'
+
+[[platform]]
+match = 'teachable.com'
+name = 'Teachable'
+kind = 'course'
+
+[[platform]]
+match = 'thinkific.com'
+name = 'Thinkific'
+kind = 'course'
+
+[[platform]]
+match = 'podia.com'
+name = 'Podia'
+kind = 'course'
+
+[[platform]]
+match = 'kajabi.com'
+name = 'Kajabi'
+kind = 'course'
+
+[[platform]]
+match = 'mykajabi.com'
+name = 'Kajabi'
+kind = 'course'
+
+[[platform]]
+match = 'maven.com'
+name = 'Maven'
+kind = 'course'
+
+[[platform]]
+match = 'domestika.org'
+name = 'Domestika'
+kind = 'course'
+giftable = true
+
+[[platform]]
+match = 'skillshare.com'
+name = 'Skillshare'
+kind = 'course'
+giftable = true
+
+[[platform]]
+match = 'masterclass.com'
+name = 'MasterClass'
+kind = 'course'
+giftable = true
+
+[[platform]]
+match = 'udemy.com'
+name = 'Udemy'
+kind = 'course'
+giftable = true
+
+[[platform]]
+match = 'eventbrite.com'
+name = 'Eventbrite'
+kind = 'event'
+
+[[platform]]
+match = 'lu.ma'
+name = 'Luma'
+kind = 'event'
+
+[[platform]]
+match = 'luma.com'
+name = 'Luma'
+kind = 'event'
+
+[[platform]]
+match = 'ti.to'
+name = 'Tito'
+kind = 'event'
+
+[[platform]]
+match = 'tickettailor.com'
+name = 'Ticket Tailor'
+kind = 'event'
+
+[[platform]]
+match = 'humanitix.com'
+name = 'Humanitix'
+kind = 'event'
+
+[[platform]]
+match = 'ticketspice.com'
+name = 'TicketSpice'
+kind = 'event'
+
+[[platform]]
+match = 'calendly.com'
+name = 'Calendly booking'
+kind = 'service'
+
+[[platform]]
+match = 'cal.com'
+name = 'Cal.com booking'
+kind = 'service'
+
+[[platform]]
+match = 'acuityscheduling.com'
+name = 'Acuity booking'
+kind = 'service'
+
+[[platform]]
+match = 'as.me'
+name = 'Acuity booking'
+kind = 'service'
+
+[[platform]]
+match = 'tidycal.com'
+name = 'TidyCal booking'
+kind = 'service'
+
+[[platform]]
+match = 'savvycal.com'
+name = 'SavvyCal booking'
+kind = 'service'
+
+[[platform]]
+match = 'zcal.co'
+name = 'zcal booking'
+kind = 'service'
+
+[[platform]]
+match = 'printables.com'
+name = 'Printables (3D models)'
+kind = 'digital'
+
+[[platform]]
+match = 'makerworld.com'
+name = 'MakerWorld (3D models)'
+kind = 'digital'
+
+[[platform]]
+match = 'thangs.com'
+name = 'Thangs (3D models)'
+kind = 'digital'
+
+[[platform]]
+match = 'cults3d.com'
+name = 'Cults (3D models)'
+kind = 'digital'
+
+[[platform]]
+match = 'myminifactory.com'
+name = 'MyMiniFactory (3D models)'
+kind = 'digital'
+
+[[platform]]
+match = 'thingiverse.com'
+name = 'Thingiverse (3D models)'
+kind = 'digital'
+
+[[platform]]
+match = 'thundertix.com'
+name = 'ThunderTix'
+kind = 'event'
+
+[[platform]]
+match = 'dice.fm'
+name = 'DICE'
+kind = 'event'
+
+[[platform]]
+match = 'ticketmaster.com'
+name = 'Ticketmaster'
+kind = 'event'
+
+[[platform]]
+match = 'seetickets.us'
+name = 'See Tickets'
+kind = 'event'
+
+[[platform]]
+match = 'brownpapertickets.com'
+name = 'Brown Paper Tickets'
+kind = 'event'
+
+[[platform]]
+match = 'fourthwall.com'
+name = 'Fourthwall'
+kind = 'shop'
+
+[[platform]]
+match = 'dftba.com'
+name = 'DFTBA'
+kind = 'shop'
+
+[[platform]]
+match = 'teespring.com'
+name = 'Spring'
+kind = 'shop'
+
+[[platform]]
+match = 'creator-spring.com'
+name = 'Spring'
+kind = 'shop'
+
+[[platform]]
+match = 'bonfire.com'
+name = 'Bonfire'
+kind = 'shop'
+
+[[platform]]
+match = 'represent.com'
+name = 'Represent'
+kind = 'shop'
+
+[[platform]]
+match = 'redbubble.com'
+name = 'Redbubble'
+kind = 'shop'
+
+[[platform]]
+match = 'society6.com'
+name = 'Society6'
+kind = 'shop'
+
+[[platform]]
+match = 'threadless.com'
+name = 'Threadless'
+kind = 'shop'
+
+[[platform]]
+match = 'inprnt.com'
+name = 'INPRNT'
+kind = 'shop'
+
+[[platform]]
+match = 'bigcartel.com'
+name = 'Big Cartel'
+kind = 'shop'
+
+[[platform]]
+match = 'myshopify.com'
+name = 'Shopify store'
+kind = 'shop'
+
+[[platform]]
+match = 'etsy.com'
+name = 'Etsy'
+kind = 'shop'
+
+[[platform]]
+match = 'amazon.com/shop/'
+name = 'Amazon storefront'
+kind = 'shop'
+
+[[platform]]
+match = 'bookshop.org'
+name = 'Bookshop'
+kind = 'book'
+
+[[platform]]
+match = 'kickstarter.com'
+name = 'Kickstarter'
+kind = 'crowdfund'
+
+[[platform]]
+match = 'indiegogo.com'
+name = 'Indiegogo'
+kind = 'crowdfund'
+
+[[platform]]
+match = 'crowdsupply.com'
+name = 'Crowd Supply'
+kind = 'crowdfund'
+
+[[platform]]
+match = 'backerkit.com'
+name = 'BackerKit'
+kind = 'crowdfund'
+
+[[platform]]
+match = 'github.com/sponsors'
+name = 'GitHub Sponsors'
+kind = 'sponsor'
+
+[[platform]]
+match = 'opencollective.com'
+name = 'Open Collective'
+kind = 'sponsor'
+
+[[platform]]
+match = 'liberapay.com'
+name = 'Liberapay'
+kind = 'sponsor'
+
+[[platform]]
+match = 'polar.sh'
+name = 'Polar'
+kind = 'sponsor'
+
+[[platform]]
+match = 'thanks.dev'
+name = 'thanks.dev'
+kind = 'sponsor'
+
+[[platform]]
+match = 'tidelift.com'
+name = 'Tidelift'
+kind = 'sponsor'
+
+[[platform]]
+match = 'donorbox.org'
+name = 'Donorbox'
+kind = 'donation'
+
+[[platform]]
+match = 'givebutter.com'
+name = 'Givebutter'
+kind = 'donation'
+
+[[platform]]
+match = 'every.org'
+name = 'Every.org'
+kind = 'donation'
+
+[[platform]]
+match = 'zeffy.com'
+name = 'Zeffy'
+kind = 'donation'
+
+[[platform]]
+match = 'gofundme.com'
+name = 'GoFundMe'
+kind = 'donation'
+
+[[platform]]
+match = 'networkforgood.com'
+name = 'Network for Good'
+kind = 'donation'
+
+[[platform]]
+match = 'paypal.com/donate'
+name = 'PayPal donate'
+kind = 'donation'
+
+[[platform]]
+match = 'paypal.com/us/fundraiser'
+name = 'PayPal fundraiser'
+kind = 'donation'
+
+[[platform]]
+match = 'paypal.com/fundraiser'
+name = 'PayPal fundraiser'
+kind = 'donation'
+
+[[platform]]
+match = 'justgiving.com'
+name = 'JustGiving'
+kind = 'donation'
+
+[[platform]]
+match = 'tiltify.com'
+name = 'Tiltify'
+kind = 'donation'
+
+[[platform]]
+match = 'actblue.com'
+name = 'ActBlue'
+kind = 'donation'
+
+[[platform]]
+match = 'classy.org'
+name = 'Classy'
+kind = 'donation'
+
+[[platform]]
+match = 'mightycause.com'
+name = 'Mightycause'
+kind = 'donation'
+
+[[platform]]
+match = 'givelively.org'
+name = 'Give Lively'
+kind = 'donation'
+
+[[platform]]
+match = 'amazon.com/hz/wishlist'
+name = 'Amazon wishlist'
+kind = 'gift'
+giftable = true
+
+[[platform]]
+match = 'amazon.com/gp/registry'
+name = 'Amazon wishlist'
+kind = 'gift'
+giftable = true
+
+[[platform]]
+match = 'amazon.com/registries'
+name = 'Amazon registry'
+kind = 'gift'
+giftable = true
+
+[[platform]]
+match = 'throne.com'
+name = 'Throne wishlist'
+kind = 'gift'
+giftable = true
+
+[[platform]]
+match = 'myregistry.com'
+name = 'MyRegistry'
+kind = 'gift'
+giftable = true
+
+[[platform]]
+match = 'zola.com/registry'
+name = 'Zola registry'
+kind = 'gift'
+giftable = true
+
+[[platform]]
+match = 'withjoy.com'
+name = 'Joy registry'
+kind = 'gift'
+giftable = true
+
+[[platform]]
+match = 'target.com/gift-registry'
+name = 'Target registry'
+kind = 'gift'
+giftable = true
+
+[[platform]]
+match = 'myspreadshop.com'
+name = 'Spreadshop'
+kind = 'shop'
+
+[[platform]]
+match = 'spreadshirt.com'
+name = 'Spreadshirt'
+kind = 'shop'
+
+[[platform]]
+match = 'zazzle.com'
+name = 'Zazzle'
+kind = 'shop'
+
+[[platform]]
+match = 'cafepress.com'
+name = 'CafePress'
+kind = 'shop'
+
+[[platform]]
+match = 'storenvy.com'
+name = 'Storenvy'
+kind = 'shop'
+
+[[platform]]
+match = 'sellfy.com'
+name = 'Sellfy'
+kind = 'digital'
+
+[[platform]]
+match = 'buy.stripe.com'
+name = 'Stripe checkout'
+kind = 'shop'
+
+[[platform]]
+match = 'square.link'
+name = 'Square checkout'
+kind = 'shop'
+
+[[platform]]
+match = 'checkout.square.site'
+name = 'Square checkout'
+kind = 'shop'
+
+[[platform]]
+match = 'ti.to'
+name = 'Tito tickets'
+kind = 'event'
+
+[[platform]]
+match = 'ticketleap.events'
+name = 'TicketLeap'
+kind = 'event'
+
+[[platform]]
+match = 'universe.com'
+name = 'Universe tickets'
+kind = 'event'
+
+[[platform]]
+match = 'simpletix.com'
+name = 'SimpleTix'
+kind = 'event'
+
+[[platform]]
+match = 'vimeo.com/ondemand'
+name = 'Vimeo On Demand'
+kind = 'digital'
+
+[[platform]]
+match = 'paypal.me'
+name = 'PayPal.me'
+kind = 'tip'
+
+[[platform]]
+match = 'venmo.com'
+name = 'Venmo'
+kind = 'tip'
+
+[[platform]]
+match = 'cash.app'
+name = 'Cash App'
+kind = 'tip'

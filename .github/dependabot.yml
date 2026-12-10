@@ -1,0 +1,11 @@
+# Opens a pull request when an action used in .github/workflows has a new
+# release, updating its pinned commit and version comment.
+# Python packages are upgraded by hand (CONTRIBUTING.md, "Upgrading
+# dependencies") because an upgrade can change what gift-finder finds;
+# pip-audit in CI reports known vulnerabilities in them.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

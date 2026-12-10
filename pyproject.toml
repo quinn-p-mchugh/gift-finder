@@ -1,0 +1,138 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gift-finder"
+dynamic = ["version"]
+description = "Find gifts and ways to support the people and organizations you bookmark."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+# 3.11 for tomllib, which reads the rule files.
+requires-python = ">=3.11"
+dependencies = [
+    "playwright>=1.40",
+    "price-parser>=0.5.1",        # amount and currency from price text
+    "CurrencyConverter>=0.18.24", # European Central Bank exchange rates, bundled for offline use
+    "trafilatura>=2.4.0",         # a page's main text, without menus and footers
+    "tldextract>=5.4.0",          # registrable domains from the Public Suffix List
+    "Protego>=0.7.0",             # robots.txt parsing per RFC 9309
+]
+keywords = ["bookmarks", "gifts", "creators", "raindrop", "crawler", "patreon"]
+classifiers = [
+    "Environment :: Console",
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Internet :: WWW/HTTP",
+]
+
+[project.optional-dependencies]
+# Opens the results in Datasette (--browse).
+browse = ["datasette>=0.64"]
+
+[project.scripts]
+gift-finder = "gift_finder.cli:main"
+
+[dependency-groups]
+# Tools for checks and tests, not needed to run gift-finder.
+dev = [
+    "pytest==9.0.3",
+    "ruff==0.8.4",
+    "pydoclint==0.6.0",
+    "pip-audit==2.10.1",
+    "coverage==7.18.0",
+    "mypy==2.4.1",
+    "datasette==0.65.6",
+]
+
+[tool.setuptools.dynamic]
+version = { attr = "gift_finder.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["gift_finder*"]
+
+[tool.setuptools.package-data]
+# Rule files and the report page's script and styles ship with the package.
+gift_finder = ["rules/*.toml", "static/*", "static/vendor/*"]
+
+[tool.ruff]
+# Match CI (the dev group, locked in requirements.txt); a newer ruff checks different rules.
+required-version = "==0.8.4"
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # import order
+    "B",        # bugbear
+    "UP",       # modern syntax
+    "N",        # naming
+    "SIM",      # simplifications
+    "RUF",      # ruff-specific
+    "D",        # docstrings
+    "C90",      # complexity
+    "PL",       # pylint subset
+]
+ignore = [
+    "RUF001", "RUF002", "RUF003",  # curly quotes and other look-alike characters are matched on purpose
+    "PLR2004",                     # magic values in comparisons are named constants where it matters
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.pylint]
+# Small functions that do one thing: split anything past these.
+max-args = 6
+max-statements = 25
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "PLR0913"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.coverage.run]
+# Which lines and branches the tests run: `coverage run -m pytest`, then `coverage report`.
+branch = true
+source = ["gift_finder"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.mypy]
+# Checks the type hints. Run: mypy (tests are not checked yet).
+files = ["gift_finder"]
+python_version = "3.11"
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+# CurrencyConverter ships no type hints.
+module = ["currency_converter", "currency_converter.*"]
+ignore_missing_imports = true
+
+[tool.pydoclint]
+# Docstrings must describe every argument and the return value (Google
+# style). Run: pydoclint gift_finder
+style = "google"
+arg-type-hints-in-docstring = false
+check-return-types = false
+check-yield-types = false
+skip-checking-short-docstrings = false
+# Raises sections list exceptions from called functions too, which
+# pydoclint cannot see, so it does not check them.
+skip-checking-raises = true
+# Arguments of a class are described in its __init__ docstring, which ruff
+# requires (D107); the class docstring lists its attributes.
+allow-init-docstring = true
+# Attributes set in __init__ are invisible to pydoclint, which would ask to
+# delete them from the class docstring.
+check-class-attributes = false
