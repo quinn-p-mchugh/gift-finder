@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from gift_finder import detect, inputs, urls
+from gift_finder import detect, inputs, owners, urls
 from gift_finder.config import KIND_GIFT, KIND_MEMBERSHIP, KIND_SHOP, CrawlSettings
 from gift_finder.models import Bookmark, Signal, Site, SiteResult
 from gift_finder.plan import build_plan
@@ -13,10 +13,10 @@ from gift_finder.storage import ResultStore
 
 
 def test_host_and_site_key():
-    """Hosts drop www.; multi-tenant hosts key on the first path segment."""
+    """Hosts drop www.; on a shared host an @handle is the owner."""
     assert urls.host_of("https://www.Example.org/x") == "example.org"
-    assert urls.site_key("https://medium.com/@ana/post-1") == "medium.com/@ana"
-    assert urls.site_key("https://blog.example.org/a/b") == "blog.example.org"
+    assert owners.site_key("https://medium.com/@ana/post-1") == "medium.com/@ana"
+    assert owners.site_key("https://blog.example.org/a/b") == "blog.example.org"
 
 
 def test_unwrap_redirect():
@@ -195,7 +195,7 @@ def test_build_plan_routes_bookmarks():
     assert any(k.startswith("youtube-video:") for k in plan.sites)
     assert plan.sites["wikipedia:a"].source == "wikipedia"
     assert plan.skipped == {"Excluded folder": 1}
-    assert plan.direct["saved:amazon.com/b0"].status == "not-crawled"
+    assert plan.direct["saved:amazon.com/dp/b0"].status == "not-crawled"
 
 
 # -- edge cases found by comparing with the hand-made gift sheet -------------------
@@ -220,19 +220,83 @@ def test_saved_platform_pages_stay_separate():
     assert set(plan.direct) == {
         "saved:patreon.com/3blue1brown",
         "saved:patreon.com/boochaces",
-        "saved:etsy.com/stefsprints",
-        "saved:etsy.com/rileejsmithco",
-        "saved:store.steampowered.com/400",
-        "saved:store.steampowered.com/553420",
-        "saved:eventbrite.com/keswick-cycle-62162985083",
+        "saved:etsy.com/shop/stefsprints",
+        "saved:etsy.com/shop/rileejsmithco",
+        "saved:store.steampowered.com/app/400/portal",
+        "saved:store.steampowered.com/app/553420/tunic",
+        "saved:eventbrite.com/o/keswick-cycle-62162985083",
     }
     assert len(plan.direct_sites["saved:patreon.com/boochaces"].bookmarks) == 2
 
 
+def test_owners_learned_from_saved_links():
+    """Shared-host links group by owner only where the saved links cluster.
+
+    Every URL is from the maintainer's Raindrop export. Before, a fixed list
+    of "not a name" words put all 85 Printables contests in one row
+    (``/contest`` was taken for an owner) and all searches in another.
+    """
+    saved = [
+        "https://www.printables.com/contest/8-practical-models",
+        "https://www.printables.com/contest/7-everyday-life-necessities",
+        "https://www.printables.com/contest/4-lights-and-3d-printing",
+        "https://www.google.com/search?q=garden+loppers",
+        "https://www.google.com/search?q=pruning+snips+garden+clippers",
+        "https://bookshop.org/p/books/order-without-design-how-markets-shape-cities-alain-bertaud/11603279",
+        "https://bookshop.org/p/books/power-to-the-public-the-promise-of-public-interest-technology/18896185",
+        "https://bookshop.org/p/books/the-model-thinker-what-you-need-to-know-to-make-data-work-for-you-scott-e-page/f4d1607248ec8c6b",
+        "https://old.reddit.com/r/ObsidianMD/comments/qbrruf/seeking_help_with_templaters_create_new_function",
+        "https://old.reddit.com/r/ObsidianMD/comments/qp28ob/object_oriented_notes",
+        "https://old.reddit.com/r/Anki/",
+        "https://old.reddit.com/r/Anki/comments/v3ebs3/what_is_your_study_routinesystemworkflow_like",
+        "https://old.reddit.com/r/minnesota/",
+        "https://docs.google.com/document/d/16wKEfYBbd7pcHbs3UmT9iMSiqqkXggZgXAc0sybzMRc/edit",
+        "https://docs.google.com/document/d/16wKEfYBbd7pcHbs3UmT9iMSiqqkXggZgXAc0sybzMRc/edit?usp=embed_facebook",
+        "https://docs.google.com/document/d/1DMRg097Bs_0I_I0kRwAvWULjTucIywbzUxA2bKdw4-s/edit",
+        "https://www.patreon.com/c/boochaces/home",
+        "https://www.patreon.com/boochaces/posts",
+        "https://www.patreon.com/indigotraveller",
+        "https://www.printables.com/@HandsOnKatie_827995/models",
+    ]
+    owners.learn_owners(saved)
+    keys = {url: owners.site_key(url) for url in saved}
+    assert len({keys[u] for u in saved[:3]}) == 3  # each contest stands alone
+    assert keys[saved[3]] != keys[saved[4]]  # so does each search
+    assert len({keys[u] for u in saved[5:8]}) == 3  # and each book
+    assert keys[saved[8]] == keys[saved[9]] == "old.reddit.com/r/obsidianmd"
+    assert keys[saved[10]] == keys[saved[11]] == "old.reddit.com/r/anki"
+    assert keys[saved[12]] == "old.reddit.com/r/minnesota"  # alone, keyed by itself
+    assert keys[saved[13]] == keys[saved[14]] != keys[saved[15]]  # one doc, two addresses
+    assert keys[saved[16]] == keys[saved[17]] == "patreon.com/boochaces"  # [[owner_alias]] strips /c/
+    assert owners.site_root(saved[16]) == "https://www.patreon.com/boochaces"
+    assert keys[saved[19]] == "printables.com/@handsonkatie_827995"  # an @handle is always the owner
+    assert owners.site_root(saved[0]) == saved[0]
+
+
+def test_lone_shared_host_links_are_items():
+    """A lone link on a shared host reads only that page; wrapped embeds are unwrapped first."""
+    plan = build_plan(
+        [
+            Bookmark("https://vimeo.com/api/oembed.xml?url=https://vimeo.com/296879266"),
+            Bookmark("https://sites.google.com/view/tonys-lists/home?authuser=0"),
+            Bookmark("https://sites.google.com/view/tonys-lists"),
+            Bookmark("https://sites.google.com/view/datafestphilly/home"),
+            Bookmark("https://sites.google.com/view/ithacollapseniks/home"),
+        ],
+        [],
+        CrawlSettings(per_page=False),
+    )
+    assert plan.sites["vimeo.com/296879266"].source == "item"
+    assert plan.sites["sites.google.com/view/datafestphilly/home"].source == "item"
+    tony = plan.sites["sites.google.com/view/tonys-lists"]
+    assert tony.source == "web" and tony.start_url == "https://sites.google.com/view/tonys-lists"
+    assert len(tony.bookmarks) == 2
+
+
 def test_subdomain_tenants():
-    """Substack posts key on the subdomain; owner subdomains are one site."""
-    assert urls.site_key("https://sambowman.substack.com/p/things") == "sambowman.substack.com"
-    assert urls.site_key("https://makerworld.com/en/models/441862-ninja") == "makerworld.com/441862-ninja"
+    """Substack posts key on the subdomain; a lone link on a shared host keys on itself."""
+    assert owners.site_key("https://sambowman.substack.com/p/things") == "sambowman.substack.com"
+    assert owners.site_key("https://makerworld.com/en/models/441862-ninja") == "makerworld.com/en/models/441862-ninja"
     assert urls.same_site("join.wildones.org", "hgcny.wildones.org")
     assert urls.same_site("subscribe.makezine.com", "makezine.com")
     assert not urls.same_site("ana.substack.com", "bo.substack.com")
@@ -254,8 +318,8 @@ def test_3d_models_and_wikipedia_are_routed():
         CrawlSettings(),
     )
     sources = {k: s.source for k, s in plan.sites.items()}
-    assert sources["model3d:printables.com/217417-articulated-axolotl"] == "model3d"
-    assert sources["designer:thangs.com/loftedgoods"] == "designer"
+    assert sources["model3d:printables.com/model/217417-articulated-axolotl"] == "model3d"
+    assert sources["designer:thangs.com/designer/loftedgoods"] == "designer"
     assert sources["model3d:thingiverse.com/thing:4679744"] == "model3d"
     assert sources["wikipedia:secret_hitler"] == "wikipedia"
     assert sources["en.wikipedia.org"] == "web"  # non-article pages are crawled too

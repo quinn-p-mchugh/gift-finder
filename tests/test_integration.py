@@ -280,10 +280,11 @@ def _point_rules_at_fixtures(patch: pytest.MonkeyPatch) -> None:
     Args:
         patch: The monkeypatch to apply the changes with.
     """
-    from gift_finder import cli, crawler, detect, plan, urls
+    from gift_finder import cli, crawler, detect, owners, plan, urls
 
     patch.setattr(urls, "SHORTENER_HOSTS", frozenset({"127.0.0.7"}))
-    patch.setattr(urls, "MULTI_TENANT_HOSTS", urls.MULTI_TENANT_HOSTS | {"127.0.0.9"})
+    patch.setattr(owners, "MULTI_TENANT_HOSTS", owners.MULTI_TENANT_HOSTS | {"127.0.0.9"})
+    patch.setattr(plan, "MULTI_TENANT_HOSTS", plan.MULTI_TENANT_HOSTS | {"127.0.0.9"})
     patch.setattr(urls, "WIKIPEDIA_SUFFIX", "127.0.0.10")
     patch.setattr(detect, "MODEL3D_HOSTS", frozenset({"127.0.0.9"}))
     patch.setattr(plan, "MODEL3D_HOSTS", frozenset({"127.0.0.9"}))
