@@ -253,6 +253,11 @@ and the rest are "Other item".
   product variants are left out.
 - Shopify product lists: real gift cards first, then products; shipping
   protection, tips, deposits, free and sold-out items are left out.
+- A "product" that is not a physical item is filed under its real kind:
+  by the store's product type ("Booklet" is a book), or by its name, link
+  and store ("Monthly Print & Digital" is a membership, a page under
+  `/pricing` is a plan, "(Signed)" is a book, books from a store named
+  "...books" are books unless the name says tee, tote or similar).
 - Store platforms (WooCommerce, Squarespace ...) only when a page shows
   products. Links to other people's articles (a Substack post a blog
   quotes) are not counted as ways to support the blog; affiliate redirect

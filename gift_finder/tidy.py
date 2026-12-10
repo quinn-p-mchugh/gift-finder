@@ -21,7 +21,7 @@ from collections.abc import Iterable
 from dataclasses import replace
 from urllib.parse import urlparse
 
-from .config import KIND_GIFT, KIND_SHOP, PHRASE_RULES
+from .config import KIND_GIFT, KIND_SHOP, PHRASE_RULES, PRODUCT_KINDS, ProductKindRule
 from .detect import find_price, format_price, is_platform_site_page, match_platform, shopify_kind, squash
 from .models import Signal
 from .urls import canonical
@@ -101,17 +101,44 @@ def _still_matches(signal: Signal) -> bool:
 
 
 def _reclassified(signal: Signal) -> Signal:
-    """File a Shopify product by its product type.
+    """File a product that is not a physical item under its real kind.
+
+    A Shopify product's type says first ("Booklet", "Training"); then the
+    ``product_kind`` rules read its name, link and host.
 
     Args:
         signal: A find.
 
     Returns:
-        The find, with a better kind when the type names one.
+        The find, with a better kind when one is known.
     """
-    if signal.method == "shopify" and signal.kind == KIND_SHOP:
-        return replace(signal, kind=shopify_kind(signal.snippet))
-    return signal
+    if signal.kind != KIND_SHOP or signal.method not in PRODUCT_METHODS or not signal.label.startswith("Product: "):
+        return signal
+    kind = shopify_kind(signal.snippet) if signal.method == "shopify" else KIND_SHOP
+    if kind == KIND_SHOP:
+        name = signal.label.removeprefix("Product: ")
+        kind = next(
+            (r.kind for r in PRODUCT_KINDS if _product_rule_matches(r, name, signal.link or signal.page_url)), kind
+        )
+    return replace(signal, kind=kind)
+
+
+def _product_rule_matches(rule: ProductKindRule, name: str, link: str) -> bool:
+    """Tell whether a ``product_kind`` rule matches a product.
+
+    Args:
+        rule: The rule.
+        name: The product's name.
+        link: The link to the product.
+
+    Returns:
+        True when every part the rule has matches and ``unless`` does not.
+    """
+    parsed = urlparse(link)
+    checks = ((rule.name, name), (rule.link, parsed.path), (rule.host, parsed.hostname or ""))
+    if any(pattern is not None and not pattern.search(text) for pattern, text in checks):
+        return False
+    return rule.unless is None or not rule.unless.search(name)
 
 
 def _with_clean_price(signal: Signal) -> Signal:
