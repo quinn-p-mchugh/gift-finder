@@ -25,12 +25,15 @@ class RunMemory:
         shopify_checked: Origins whose Shopify product list was requested.
         site_status: Site key to ``(status, note)`` for sites found dead or
             blocked, so their other rows do not try again.
+        addresses: Canonical URL to every address the same page was read
+            under (requested and final), so a saved copy keeps them all.
     """
 
     pages: dict[str, tuple[str, list[Signal], list]] = field(default_factory=dict)
     short_links: dict[str, str | None] = field(default_factory=dict)
     shopify_checked: set[str] = field(default_factory=set)
     site_status: dict[str, tuple[str, str]] = field(default_factory=dict)
+    addresses: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
     def page(self, url: str) -> tuple[str, list[Signal], list] | None:
         """Look up a page already read.
@@ -52,5 +55,10 @@ class RunMemory:
             signals: Its findings.
             links: Its ``(href, anchor)`` links.
         """
-        for url in {u for u in urls if u}:
-            self.pages.setdefault(canonical(url), (owner, signals, list(links)))
+        record = (owner, signals, list(links))
+        known = tuple(sorted({u for u in urls if u}))
+        for url in known:
+            key = canonical(url)
+            if key not in self.pages:
+                self.pages[key] = record
+                self.addresses[key] = known

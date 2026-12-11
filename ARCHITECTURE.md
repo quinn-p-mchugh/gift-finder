@@ -64,6 +64,7 @@ flowchart LR
 - **gift_finder** is the program. It plans which links to visit, crawls them a few at a time, and writes the results.
 - **Chromium** loads pages the way a person's browser would, so pages built with JavaScript show their content. Files the browser is not needed for (robots.txt, sitemaps, store catalogues) are downloaded directly.
 - **results.jsonl** gets one line per finished row as soon as it is done. A run stopped with Ctrl+C, or by a crash, continues from there next time.
+- **pages.jsonl** gets the pages each finished row read (finds, and only the links a reusing row would follow). A continued run loads it, so it opens no page an unbroken run would have reused.
 - **gift_finds.db, metadata.json and report.html** are rebuilt from results.jsonl at the end of each run (or with `--report-only`). `report.html` works offline in any browser; the database opens in [Datasette](https://datasette.io) for SQL and CSV export.
 
 ## Level 3: components
@@ -92,7 +93,7 @@ flowchart TB
         crawler --> robots["robots.py<br/>robots.txt"]
         browser --> netguard["netguard.py<br/>no local addresses"]
         crawler --> memory["memory.py<br/>pages already read this run"]
-        clipy --> storage["storage.py<br/>results.jsonl"]
+        clipy --> storage["storage.py<br/>results.jsonl, pages.jsonl"]
     end
 
     subgraph report["4 · Report"]
@@ -140,10 +141,10 @@ The data types, in `models.py` unless noted:
 For `gift-finder links.txt`:
 
 1. `cli.main` reads the options and the bookmarks. A bad file stops the run with a message, before any page is opened.
-2. `plan.build_plan` makes the rows. `cli.select_sites` drops the rows `results.jsonl` already has, unless `--retry-failed` asks for failed ones again.
+2. `plan.build_plan` makes the rows. `cli.select_sites` drops the rows `results.jsonl` already has, unless `--retry-failed` asks for failed ones again, and the log says how many were skipped. `storage.PageStore` loads the pages those finished rows read from `pages.jsonl` into the run's memory; pages of rows being crawled again are left out, so those rows read them afresh.
 3. The time estimate is printed. Ctrl+C now finishes the rows in progress and saves them; a second Ctrl+C stops at once.
 4. Workers take rows off the queue. A saved-page row waits for its site-wide row, so the home page and shop pages are read once and reused.
 5. For each row, `SiteCrawler` reads robots.txt, opens the start page, reads the sitemap, and follows the most promising links, best first, until `--max-pages` pages are used. Pages another row already read cost nothing. It also resolves short links, opens link-in-bio pages, and reads a Shopify store's catalogue when it finds one.
 6. On each page, `detect.analyse_page` collects finds from platform links, structured data (JSON-LD), page tags, store platforms and the phrase rules.
-7. Each finished row is appended to `results.jsonl`.
+7. Each finished row is appended to `results.jsonl`, and the pages it read to `pages.jsonl`.
 8. At the end, the day's exchange rates are downloaded (or the bundled copy is used with `--offline-rates` or without a connection), and `report.write_reports` cleans the saved results and builds `gift_finds.db`, `metadata.json` and `report.html` from them, then swaps them in place of the old files.
