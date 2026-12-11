@@ -134,7 +134,8 @@ are matched to their creator or item and checked once.
 ## Browsing the results (in `gift_finds/`, or `--out DIR`)
 
 Nothing is ranked: more finds does not make a better gift. Instead every
-find can be filtered, searched, sorted or shuffled.
+find can be filtered, searched, sorted or shuffled. The **Shuffle** button
+draws a new random order each time you press it.
 
 - `report.html`: open it in any web browser. No install, works offline.
   - Finds are grouped under the site or creator they belong to; **All
