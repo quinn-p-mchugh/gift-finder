@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from gift_finder import detect, inputs, owners, urls
+from gift_finder.cli import format_duration
 from gift_finder.config import KIND_GIFT, KIND_MEMBERSHIP, KIND_SHOP, CrawlSettings
 from gift_finder.models import Bookmark, Signal, Site, SiteResult
 from gift_finder.plan import build_plan
@@ -694,3 +695,13 @@ def test_owner_stores_on_other_hosts_and_amp_links():
     assert (
         urls.unwrap_archive("https://www.google.com/amp/s/www.bbc.com/news/x.amp") == "https://www.bbc.com/news/x.amp"
     )
+
+
+def test_format_duration_reads_like_speech():
+    """Spans read as minutes, then hours and minutes, then days, hours, and minutes."""
+    assert format_duration(0) == "0 min"
+    assert format_duration(45 * 60) == "45 min"
+    assert format_duration(60 * 60) == "1 hr"
+    assert format_duration(65 * 60) == "1 hr, 5 min"
+    assert format_duration(25 * 3600 + 12 * 60) == "1 day, 1 hr, 12 min"
+    assert format_duration(2 * 86400 + 5 * 60) == "2 days, 5 min"

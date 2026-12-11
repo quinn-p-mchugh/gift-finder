@@ -344,6 +344,24 @@ def estimate_hours(todo: list[Site], settings: CrawlSettings) -> float:
     return max(total / settings.concurrency, busiest) / 3600
 
 
+def format_duration(seconds: float) -> str:
+    """Write a time span the way people say it: "45 min", "1 hr, 5 min", "2 days, 3 hr, 12 min".
+
+    Units that are zero are left out, so an hour on the dot is "1 hr".
+
+    Args:
+        seconds: The time span.
+
+    Returns:
+        The span in days, hours, and minutes, rounded to the minute.
+    """
+    days, minutes = divmod(round(seconds / 60), 24 * 60)
+    hours, minutes = divmod(minutes, 60)
+    parts = [f"{days} day{'s' * (days != 1)}"] if days else []
+    parts += [f"{n} {unit}" for n, unit in ((hours, "hr"), (minutes, "min")) if n]
+    return ", ".join(parts) or "0 min"
+
+
 class Progress:
     """Print one line per finished site with a running estimate."""
 
@@ -368,14 +386,14 @@ class Progress:
         eta = elapsed / self.done * (self.total - self.done)
         finds = sum(1 for s in result.signals if s.method != "status")
         LOG.info(
-            "[%d/%d] %-45s %-11s %2d finds  (elapsed %.0f min, ~%.0f min left)",
+            "[%d/%d] %-45s %-11s %2d finds  (elapsed %s, ~%s left)",
             self.done,
             self.total,
             result.key[:45],
             result.status,
             finds,
-            elapsed / 60,
-            eta / 60,
+            format_duration(elapsed),
+            format_duration(eta),
         )
 
 
