@@ -578,3 +578,29 @@ def test_memory_survives_restart(tmp_path: Path):
     assert memory.page("http://www.a.org/index.html")[0] == "home"
     assert memory.page("https://a.org/shop") is None  # may be read again by a saved page
     assert memory.site_status["b.org"][0] == "dead"
+
+
+def test_library_chatter_is_kept_off_the_console(tmp_path: Path):
+    """Each download request is not shown during a run.
+
+    A first run on Windows printed dozens of ``HTTP Request:`` lines (httpx)
+    while the category model downloaded.
+    """
+    import logging
+
+    from gift_finder.cli import QUIET_LOGGERS, setup_logging
+
+    root = logging.getLogger()
+    saved = root.handlers[:], root.level, {name: logging.getLogger(name).level for name in QUIET_LOGGERS}
+    try:
+        setup_logging(tmp_path, verbose=False)
+        for name in QUIET_LOGGERS:
+            assert not logging.getLogger(name).isEnabledFor(logging.WARNING)
+            assert logging.getLogger(name).isEnabledFor(logging.ERROR)
+    finally:
+        for handler in root.handlers:
+            handler.close()
+        root.handlers[:], level, levels = saved
+        root.setLevel(level)
+        for name, old_level in levels.items():
+            logging.getLogger(name).setLevel(old_level)

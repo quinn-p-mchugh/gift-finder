@@ -46,6 +46,7 @@ All notable changes, newest first. The format follows [Keep a Changelog](https:/
 
 ### Fixed
 
+- The first report no longer floods the console while the category model downloads. Each download request (`HTTP Request:` lines), Hugging Face's progress bars, its note about logging in (printed twice), and its Windows note about symlinks are gone; one line says the download has started. The README now gives the download's real size, about 60 MB.
 - "Items for sale" finds lost their price range when reports were written; all 298 in the review run showed "No price listed".
 - Links to a platform's own subdomains and policy pages (`privacy.patreon.com`, `calendly.com/pages/privacy`) are no longer finds.
 - HTML entities in product names are decoded ("Stickers & Bookmark", not "Stickers &amp; Bookmark").

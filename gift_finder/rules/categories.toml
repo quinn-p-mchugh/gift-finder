@@ -29,6 +29,9 @@
 # files the same finds the same way until this is changed on purpose.
 name = 'minishlab/potion-base-8M'
 revision = 'bf8b056651a2c21b8d2565580b8569da283cab23'
+# Size of that revision's download, for the note printed before it. Check it
+# when changing the revision.
+download_mb = 60
 # Cosine similarity below which a product is "Other item" instead of a guess.
 min_score = 0.45
 

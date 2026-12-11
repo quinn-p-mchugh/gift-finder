@@ -32,6 +32,8 @@ if TYPE_CHECKING:
     from .browser import BrowserSession
 
 LOG = logging.getLogger("gift_finder")
+QUIET_LOGGERS = ("httpx", "httpx2")
+"""HTTP libraries that log every request; only their errors are shown or logged."""
 
 EPILOG = """examples:
   gift-finder https://example.org https://another.example
@@ -284,6 +286,8 @@ def setup_logging(out_dir: Path, verbose: bool) -> None:
     root.setLevel(logging.DEBUG)
     root.handlers[:] = [file_handler, console]
     logging.getLogger("asyncio").setLevel(logging.WARNING)
+    for name in QUIET_LOGGERS:
+        logging.getLogger(name).setLevel(logging.ERROR)
 
 
 def select_sites(plan: CrawlPlan, store: ResultStore, args: argparse.Namespace) -> list[Site]:

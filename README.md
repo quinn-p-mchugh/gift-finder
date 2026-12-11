@@ -17,7 +17,7 @@ python3 -m playwright install chromium
 ```
 
 Python 3.11 or newer. The first report downloads a small embedding model
-(about 30 MB, once) that sorts products into categories; see
+(about 60 MB, once) that sorts products into categories; see
 [How finds are grouped](#how-finds-are-grouped).
 
 ## Give it links
@@ -284,8 +284,9 @@ the rules, so expect more mistakes on new products: in a check of 40 others,
 find, because it still counts under its kind. Fix one with a rule (see
 CONTRIBUTING.md).
 
-The model is downloaded once (about 30 MB) and pinned to one version, so
-the same product is always filed the same way. If it cannot be downloaded,
+The model is downloaded once (about 60 MB) and pinned to one version, so
+the same product is always filed the same way. The download prints one line,
+"Downloading the product category model", instead of progress bars. If it cannot be downloaded,
 shop items are filed by the rules alone and the rest are "Other item". A
 monthly GitHub Action opens a pull request when Shopify releases a new
 taxonomy.

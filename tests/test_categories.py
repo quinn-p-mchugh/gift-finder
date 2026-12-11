@@ -1,5 +1,6 @@
 """Tests for filing finds into groups below their kind (``categories``)."""
 
+import os
 import tomllib
 from collections.abc import Sequence
 from pathlib import Path
@@ -218,3 +219,73 @@ def test_the_model_files_most_real_products_right():
     wrong = sum(bool(r["shopify_category"]) for r in rows) - right
     assert right >= 0.9 * len(EXAMPLES)
     assert wrong <= 3
+
+
+HF_QUIET = {
+    "HF_HUB_DISABLE_PROGRESS_BARS": "1",
+    "HF_HUB_DISABLE_SYMLINKS_WARNING": "1",
+    "HF_HUB_VERBOSITY": "error",
+}
+"""Hugging Face settings that keep a model download quiet."""
+
+
+def _fake_hub(monkeypatch, cached: bool) -> list[bool]:
+    """Replace Hugging Face's download with one that records each call.
+
+    Args:
+        monkeypatch: pytest's monkeypatch fixture.
+        cached: Whether the model is already in the cache.
+
+    Returns:
+        The ``local_files_only`` value of each call, in order.
+    """
+    import huggingface_hub
+    from huggingface_hub.errors import LocalEntryNotFoundError
+
+    calls: list[bool] = []
+
+    def fake_download(name: str, revision: str, local_files_only: bool = False) -> str:
+        """Record the call; fail a cache-only lookup when nothing is cached.
+
+        Args:
+            name: Model name.
+            revision: Pinned revision.
+            local_files_only: Look in the cache only.
+
+        Returns:
+            A made-up model folder.
+
+        Raises:
+            LocalEntryNotFoundError: On a cache-only lookup with nothing cached.
+        """
+        calls.append(local_files_only)
+        if local_files_only and not cached:
+            raise LocalEntryNotFoundError("not cached")
+        return "/models/potion"
+
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", fake_download)
+    return calls
+
+
+def test_a_cached_model_loads_without_a_note(monkeypatch, capsys):
+    """A model already downloaded is used from the cache, with nothing printed.
+
+    Hugging Face's progress bars and warnings are off. A first run on Windows
+    printed "You are sending unauthenticated requests to the HF Hub" twice,
+    a note about symlinks, and three progress bars.
+    """
+    for name in HF_QUIET:
+        monkeypatch.delenv(name, raising=False)
+    calls = _fake_hub(monkeypatch, cached=True)
+    assert categories._model_path() == "/models/potion"
+    assert calls == [True]
+    assert capsys.readouterr().err == ""
+    assert {name: os.environ[name] for name in HF_QUIET} == HF_QUIET
+
+
+def test_a_first_download_says_one_line(monkeypatch, capsys):
+    """The first download prints one line, in place of Hugging Face's progress bars."""
+    calls = _fake_hub(monkeypatch, cached=False)
+    assert categories._model_path() == "/models/potion"
+    assert calls == [True, False]
+    assert capsys.readouterr().err == "Downloading the product category model (about 60 MB, first run only).\n"

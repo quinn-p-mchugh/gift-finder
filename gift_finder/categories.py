@@ -22,6 +22,7 @@ by Hugging Face; without it, rules still apply and other products are
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 from collections.abc import Callable, Sequence
@@ -79,6 +80,8 @@ MODEL_NAME: str = _RULES["model"]["name"]
 """Hugging Face name of the embedding model."""
 MODEL_REVISION: str = _RULES["model"]["revision"]
 """The model's pinned revision (a commit of its repository)."""
+MODEL_MB: int = _RULES["model"]["download_mb"]
+"""Rough size of the model's download in MB, said before it starts."""
 MIN_SCORE: float = _RULES["model"]["min_score"]
 """Similarity below which a product is "Other item"."""
 EXCLUDED: tuple[str, ...] = tuple(_RULES["model"]["exclude"])
@@ -181,6 +184,29 @@ def rule_category(title: str, product_type: str) -> str:
     return next((r.category for r in PRODUCT_RULES if r.pattern.search(text)), "")
 
 
+def _model_path() -> str:
+    """Find the model in the Hugging Face cache, downloading it quietly if it is not there.
+
+    Hugging Face's progress bars, its warnings (a note to log in, a Windows
+    note about symlinks) and its request lines are turned off unless the user
+    set them; one line says a download is starting.
+
+    Returns:
+        The folder holding the model's files.
+    """
+    os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
+    os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+    os.environ.setdefault("HF_HUB_VERBOSITY", "error")  # its own logger, reset when it is imported
+    from huggingface_hub import snapshot_download  # imported after the settings above: it reads them on import
+    from huggingface_hub.errors import LocalEntryNotFoundError
+
+    try:
+        return str(snapshot_download(MODEL_NAME, revision=MODEL_REVISION, local_files_only=True))
+    except LocalEntryNotFoundError:
+        print(f"Downloading the product category model (about {MODEL_MB} MB, first run only).", file=sys.stderr)
+        return str(snapshot_download(MODEL_NAME, revision=MODEL_REVISION))
+
+
 @lru_cache(maxsize=1)
 def load_model() -> Embed | None:
     """Load the embedding model at its pinned revision, downloading it once.
@@ -190,11 +216,9 @@ def load_model() -> Embed | None:
         (no network on first use); a note is printed then.
     """
     try:
-        from huggingface_hub import snapshot_download  # imported here: slow, and only needed when filing
-        from model2vec import StaticModel
+        from model2vec import StaticModel  # imported here: slow, and only needed when filing
 
-        path = snapshot_download(MODEL_NAME, revision=MODEL_REVISION)
-        model = StaticModel.from_pretrained(path, force_download=False)
+        model = StaticModel.from_pretrained(_model_path(), force_download=False)
     except Exception as error:  # any failure means: file by rules only
         print(
             f"Could not load {MODEL_NAME} ({error}); products not matched by a rule are 'Other item'.", file=sys.stderr
