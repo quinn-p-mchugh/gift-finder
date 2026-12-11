@@ -153,7 +153,12 @@ draws a new random order each time you press it.
   - **What it is** opens into groups: press ▸ next to a type, such as
     "Shop / merch (physical)", to see the groups inside it ("Apparel &
     accessories", then "Clothing"). Only groups with finds are shown.
-    Ticking a group shows only that group.
+    Ticking a group shows only that group. The search box under **What
+    it is** finds a group by name at any level ("mugs" shows "Home &
+    Garden", then each group down to "Mugs").
+  - **Hide top bar** puts away the search and sorting bar for more room;
+    **Show top bar**, above the filters, brings it back, and so does
+    pressing **/** to search. The choice is kept in your browser.
   - **Prices in** shows every price in the currency you pick, converted at
     the European Central Bank's daily reference rates (so approximate), with
     the page's own price next to it. The price filter follows the currency.

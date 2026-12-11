@@ -97,7 +97,7 @@ FACETS: tuple[dict[str, object], ...] = (
         "tree": True,
         "about": "The type of thing you could buy, give or join. Press ▸ next to a type to see what is in it; "
         "products are sorted into Shopify's product categories. Ticking a group inside a type shows only "
-        "that group.",
+        "that group. Type in the search box to find a group by name, at any level, such as mugs.",
         "values": KIND_HELP,
     },
     {
@@ -233,7 +233,7 @@ def _data_block(element_id: str, value: object) -> str:
 
 
 def _header(intro: str) -> str:
-    """Build the page header: search, view, currency, sorting, shuffling and the shortlist.
+    """Build the page header: search, view, currency, sorting, shuffling, the shortlist, and hiding it.
 
     Args:
         intro: Escaped summary shown until the script runs.
@@ -258,7 +258,8 @@ def _header(intro: str) -> str:
         "</div>"
         f"<div class=status><p id=count role=status aria-live=polite>{intro}</p>"
         "<ul id=chips class=chips aria-label='Filters in use'></ul>"
-        "<button id=open-guide class=link-button>How to use this page</button></div></header>"
+        "<button id=open-guide class=link-button>How to use this page</button>"
+        "<button id=hide-top class=link-button>Hide top bar</button></div></header>"
     )
 
 
@@ -285,6 +286,9 @@ def _guide() -> str:
         "rows you can paste.</li>"
         "<li>Prices are converted at the European Central Bank's daily reference rates, so converted "
         "prices are approximate. The page's own price is shown next to them.</li>"
+        "<li>Type in the box under <b>What it is</b> to find a group by name, such as mugs or posters.</li>"
+        "<li><b>Hide top bar</b> puts away the search and sorting bar for more room. <b>Show top bar</b> "
+        "brings it back, and so does pressing <b>/</b> to search.</li>"
         "<li>The page address keeps your filters, so the Back button undoes them and a bookmark "
         "returns to them.</li>"
         "</ul><p id=rates-note></p>"
@@ -319,7 +323,8 @@ def render_browser(finds: list[dict[str, object]], saved_count: int, rates: Rate
         "<meta name=color-scheme content='light dark'>"
         f"<title>gift-finder results</title><style>{_static('browse.css')}</style>"
         f"{_header(intro)}"
-        "<main><aside id=filters aria-label=Filters></aside>"
+        "<main><aside aria-label=Filters><button id=show-top class=pill hidden>Show top bar</button>"
+        "<div id=filters></div></aside>"
         "<section aria-label=Finds><div id=results></div>"
         "<button id=more class=pill hidden>Show more</button></section></main>"
         "<div id=tips></div>"
