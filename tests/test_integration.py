@@ -729,3 +729,42 @@ def test_report_shortlist_hide_and_search(tmp_path: Path):
         assert await page.text_content("#count") == "1 of 3 finds, from 1 site"
 
     _drive(tmp_path, steps)
+
+
+def test_report_what_it_is_search_finds_groups_at_any_level(tmp_path: Path):
+    """Typing in the What it is box shows the matching groups under their kind, and they can be ticked."""
+    kinds = 'aside [data-facet-box="kind"] .label'
+
+    async def steps(page):
+        await page.fill("input[data-tree-find]", "voucher")
+        assert await page.locator(kinds).all_text_contents() == ["Gift option", "Gift cards & vouchers"]
+        assert await page.text_content(f"{kinds} mark") == "voucher"
+        assert await page.evaluate("document.activeElement.dataset.treeFind") == "kind"
+        await page.check('aside input[data-facet="kind"][value="Gift option > Gift cards & vouchers"]')
+        assert await page.text_content("#count") == "1 of 3 finds, from 1 site"
+        await page.fill("input[data-tree-find]", "zzz")
+        assert "No groups match" in await page.text_content('aside [data-facet-box="kind"]')
+        await page.fill("input[data-tree-find]", "")
+        assert len(await page.locator(kinds).all_text_contents()) == 3
+
+    _drive(tmp_path, steps)
+
+
+def test_report_top_bar_hides_and_comes_back(tmp_path: Path):
+    """Hide top bar puts the bar away across a reload; Show top bar and the / key bring it back."""
+
+    async def steps(page):
+        await page.click("#hide-top")
+        assert not await page.is_visible("header.top")
+        assert await page.evaluate("document.activeElement.id") == "show-top"
+        await page.reload()
+        assert not await page.is_visible("header.top")
+        await page.click("#show-top")
+        assert await page.is_visible("header.top")
+        assert not await page.is_visible("#show-top")
+        await page.click("#hide-top")
+        await page.keyboard.press("/")
+        assert await page.is_visible("header.top")
+        assert await page.evaluate("document.activeElement.id") == "q"
+
+    _drive(tmp_path, steps)

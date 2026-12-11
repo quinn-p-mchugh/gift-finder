@@ -16,7 +16,7 @@ const PAGE = { sites: 30, all: 60 };
 const VALUES_SHOWN = 12;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const SEP = ' > '; // joins the levels of "What it is" (kind > group > subgroup)
-const STORE_KEYS = { shortlist: 'gift-finder:shortlist', hidden: 'gift-finder:hidden', currency: 'gift-finder:currency' };
+const STORE_KEYS = { shortlist: 'gift-finder:shortlist', hidden: 'gift-finder:hidden', currency: 'gift-finder:currency', topHidden: 'gift-finder:top-hidden' };
 
 const $ = s => document.querySelector(s);
 // Only web addresses become links; anything else (javascript:, data:) links nowhere.
@@ -61,6 +61,7 @@ const state = {
   filters: {}, bands: new Set(), min: '', max: '', shortlistOnly: false, showHidden: false,
   open: new Set(FACETS.filter(f => f.open).map(f => f.key).concat(['price'])),
   expanded: new Set(), allValues: new Set(), branches: new Set(), shown: 0, shuffle: null, justShuffled: false,
+  treeFind: '', // words typed in the search box of "What it is"
 };
 
 // ---------------------------------------------------------------- money
@@ -317,28 +318,54 @@ function childrenOf(path, counts, selected) {
   return [...counts.keys()].filter(p => parentOf(p) === path && (counts.get(p) > 0 || selected.has(p)))
     .sort((a, b) => counts.get(b) - counts.get(a) || a.localeCompare(b));
 }
-function branchHtml(facet, path, counts, selected) {
-  const kids = childrenOf(path, counts, selected);
+// While searching, a group that holds a match opens to show only the matching
+// groups inside it; a matching group itself opens and closes as usual.
+function branchHtml(facet, path, counts, selected, match) {
+  const leadsToMatch = Boolean(match && match.above.has(path));
+  const kids = childrenOf(path, counts, selected).filter(k => !leadsToMatch || match.hits.has(k) || match.above.has(k));
   const partial = [...selected].some(v => v.startsWith(path + SEP));
-  const open = state.branches.has(path) || partial;
-  const twisty = kids.length > 1
+  const open = leadsToMatch || state.branches.has(path) || partial;
+  const twisty = kids.length > 1 && !leadsToMatch
     ? `<button class=twisty data-branch="${esc(path)}" aria-expanded=${open} aria-label="${open ? 'Hide' : 'Show'} groups in ${esc(lastLevel(path))}">${open ? '▾' : '▸'}</button>`
     : '<span class=twisty-space></span>';
   const box = `<input type=checkbox data-facet="${esc(facet.key)}" value="${esc(path)}" ${selected.has(path) ? 'checked' : ''} ${partial ? 'data-partial' : ''}>`;
+  const label = match && match.hits.has(path) ? highlight(lastLevel(path), state.treeFind) : esc(lastLevel(path));
   const row = `<div class=branch>${twisty}<label class="opt${counts.get(path) ? '' : ' zero'}">${box}
-    <span class=label>${esc(lastLevel(path))}</span><span class=n>${counts.get(path) || 0}</span></label></div>`;
-  const inner = kids.length > 1 && open ? `<div class=twig>${kids.map(k => branchHtml(facet, k, counts, selected)).join('')}</div>` : '';
+    <span class=label>${label}</span><span class=n>${counts.get(path) || 0}</span></label></div>`;
+  const showKids = open && (leadsToMatch ? kids.length > 0 : kids.length > 1);
+  const inner = showKids ? `<div class=twig>${kids.map(k => branchHtml(facet, k, counts, selected, leadsToMatch ? match : null)).join('')}</div>` : '';
   return row + inner;
+}
+// Groups whose own name holds the typed words (any level), and every group above them.
+function treeMatches(counts, selected) {
+  const term = state.treeFind.toLowerCase();
+  const hits = new Set(), above = new Set();
+  for (const [path, count] of counts) {
+    if (!(count > 0 || selected.has(path)) || !lastLevel(path).toLowerCase().includes(term)) continue;
+    hits.add(path);
+    for (let up = parentOf(path); up; up = parentOf(up)) above.add(up);
+  }
+  return { hits, above };
+}
+function treeSearchBox(facet) {
+  return `<input class=filter-box type=search data-tree-find="${esc(facet.key)}" value="${esc(state.treeFind)}" autocomplete=off
+    placeholder="Search groups, like mugs" aria-label="Search the groups in ${esc(facet.title)}">`;
 }
 function treeHtml(facet, buckets) {
   const selected = state.filters[facet.key] || new Set();
   const counts = new Map(buckets.map(b => [String(b.key), b.doc_count]));
   const tops = childrenOf('', counts, selected);
   if (!tops.length) return '';
+  if (state.treeFind) {
+    const match = treeMatches(counts, selected);
+    const found = tops.filter(p => match.hits.has(p) || match.above.has(p));
+    const list = found.length ? found.map(p => branchHtml(facet, p, counts, selected, match)).join('')
+      : `<p class=no-match>No groups match “${esc(state.treeFind)}”.</p>`;
+    return facetBox(facet, treeSearchBox(facet) + list, selected.size);
+  }
   const all = state.allValues.has(facet.key);
   const shown = all ? tops : tops.slice(0, VALUES_SHOWN);
-  let inner = tops.length > VALUES_SHOWN ? `<input class=filter-box placeholder="Find a ${esc(facet.title.toLowerCase())}" data-filter-box="${esc(facet.key)}">` : '';
-  inner += shown.map(p => branchHtml(facet, p, counts, selected)).join('');
+  let inner = treeSearchBox(facet) + shown.map(p => branchHtml(facet, p, counts, selected)).join('');
   if (tops.length > VALUES_SHOWN) inner += `<button class=show-more-values data-all="${esc(facet.key)}">${all ? 'Show fewer' : `Show all ${tops.length}`}</button>`;
   return facetBox(facet, inner, selected.size);
 }
@@ -468,6 +495,7 @@ function restoreFocus() {
   if (!focusKey) return;
   const el = document.querySelector(focusKey);
   if (el) el.focus();
+  if (el && el.type === 'search') el.setSelectionRange(el.value.length, el.value.length); // keep typing where you were
   focusKey = null;
 }
 function render(more) {
@@ -567,11 +595,22 @@ function onChange(e) {
 }
 function onFilterBox(e) {
   const box = e.target;
+  if (box.dataset.treeFind) { state.treeFind = box.value.trim(); focusKey = 'input[data-tree-find]'; render(); return; }
   if (!box.dataset.filterBox) return;
   state.allValues.add(box.dataset.filterBox);
   const term = box.value.toLowerCase();
   box.closest('fieldset').querySelectorAll('.opt').forEach(o => { (o.closest('.branch') || o).hidden = !o.textContent.toLowerCase().includes(term); });
 }
+// ---------------------------------------------------------------- top bar
+// The top bar can be put away for more room; a small button brings it back.
+// The choice is kept in this browser.
+function setTopHidden(hide, moveFocus) {
+  document.body.classList.toggle('top-hidden', hide);
+  $('#show-top').hidden = !hide;
+  save(STORE_KEYS.topHidden, hide);
+  if (moveFocus) $(hide ? '#show-top' : '#hide-top').focus();
+}
+
 let typing = null;
 function wire() {
   document.addEventListener('click', onClick);
@@ -587,9 +626,11 @@ function wire() {
   $('#shortlist-only').addEventListener('click', () => { state.shortlistOnly = !state.shortlistOnly; commit(true); });
   $('#more').addEventListener('click', () => render(true));
   $('#open-guide').addEventListener('click', () => $('#guide').showModal());
+  $('#hide-top').addEventListener('click', () => setTopHidden(true, true));
+  $('#show-top').addEventListener('click', () => setTopHidden(false, true));
   window.addEventListener('popstate', () => { fromHash(); render(); });
   document.addEventListener('keydown', e => {
-    if (e.key === '/' && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); }
+    if (e.key === '/' && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) { e.preventDefault(); setTopHidden(false, false); $('#q').focus(); }
   });
 }
 function fillCurrencies() {
@@ -601,6 +642,7 @@ function fillCurrencies() {
 
 fillCurrencies();
 buildTips();
+setTopHidden(load(STORE_KEYS.topHidden, false) === true, false);
 fromHash();
 wire();
 render();
