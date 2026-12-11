@@ -280,7 +280,9 @@ def _point_rules_at_fixtures(patch: pytest.MonkeyPatch) -> None:
     Args:
         patch: The monkeypatch to apply the changes with.
     """
-    from gift_finder import cli, crawler, detect, owners, plan, urls
+    from gift_finder import cli, crawler, detect, netguard, owners, plan, urls
+
+    patch.setattr(netguard, "ALLOW_ALL_LOCAL", True)  # every fixture site is on 127.0.0.x
 
     patch.setattr(urls, "SHORTENER_HOSTS", frozenset({"127.0.0.7"}))
     patch.setattr(owners, "MULTI_TENANT_HOSTS", owners.MULTI_TENANT_HOSTS | {"127.0.0.9"})

@@ -15,7 +15,7 @@ from pathlib import Path
 from types import FrameType
 from typing import TYPE_CHECKING, Any
 
-from . import __version__
+from . import __version__, netguard
 from .browsers import BROWSER_NAMES
 from .config import DEFAULT_EXCLUDED_FOLDERS, DEFAULT_SKIP_HOSTS, ROBOTS_AGENT, CrawlSettings, load_rules_file
 from .memory import RunMemory
@@ -26,7 +26,7 @@ from .rates import load_rates
 from .report import write_reports
 from .sources import collect
 from .storage import RETRYABLE_STATUSES, ResultStore
-from .urls import host_of, registrable_domain
+from .urls import host_of, registrable_domain, unwrap_archive
 
 if TYPE_CHECKING:
     from .browser import BrowserSession
@@ -742,6 +742,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         LOG.error("%s", exc)
         return 2
     settings = settings_from_args(args)
+    netguard.allow_hosts(host_of(unwrap_archive(b.url)) for b in bookmarks)  # an intranet bookmark may be opened
     plan = build_plan(bookmarks, args.exclude, settings, args.only)
     store = ResultStore(args.out / "results.jsonl")
     if not args.report_only and not crawl_planned(plan, store, settings, args, len(bookmarks)):

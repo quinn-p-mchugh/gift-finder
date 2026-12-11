@@ -46,6 +46,7 @@ All notable changes, newest first. The format follows [Keep a Changelog](https:/
 - `report.html` only links to web addresses, so a `javascript:` link on a crawled page can never become a clickable link, and such a link is not taken for a support platform.
 - When the European Central Bank's file has no rate for one currency (" N/A"), the other currencies are still used instead of falling back to the bundled rates.
 - A `--rules` file with a mistake anywhere in it changes nothing, instead of adding the entries before the mistake.
+- A crawled page can no longer make gift-finder open an address on the user's own network (a router at `192.168.1.1`, a program on `localhost`) through a link, a redirect, a picture, a frame or a download. Only hosts the user saved may be local (`gift_finder/netguard.py`). Every request the browser makes is now checked through the Chrome DevTools Protocol, which also blocks pictures, video and fonts, in place of a Playwright route that never saw redirects.
 
 ### Removed
 

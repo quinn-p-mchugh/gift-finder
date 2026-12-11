@@ -258,6 +258,15 @@ home page), `robots` (robots.txt disallows it), `blocked`, `dead`,
   Currently: Amazon, LinkedIn, Facebook, Instagram and X. Their terms are
   linked in each row's note.
 
+## Your own network stays private
+
+A crawled page is written by someone else, so its links are not trusted.
+gift-finder never opens an address on your own network (your router at
+`192.168.1.1`, a program on `localhost`, a `.local` printer) unless you
+saved a link to that host yourself. This covers links, redirects (every
+hop), pictures, frames, and downloads such as robots.txt. A refused page
+says "Local network address, not opened".
+
 ## Your own rules
 
 `--rules my-rules.toml` adds rules of your own to the built-in ones, without
