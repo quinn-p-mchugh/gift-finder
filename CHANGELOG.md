@@ -24,6 +24,7 @@ All notable changes, newest first. The format follows [Keep a Changelog](https:/
 
 ### Added
 
+- A **Shuffle** button in `report.html` draws a new random order each time it is pressed. Before, the order was drawn once per page load, and choosing "Shuffled" again did nothing.
 - Currency conversion. Prices are read as amount and currency (price-parser) and converted at the European Central Bank's daily reference rates (CurrencyConverter, downloaded each run, with a bundled copy for offline use). `report.html` has a **Prices in** picker that also changes the price filter; `gift_finds.db` gains `price_amount`, `price_currency`, `price_assumed`, `price_usd` (or the `--currency` chosen) and a `rates` table. New options: `--currency`, `--offline-rates`.
 - Price filter with minimum and maximum boxes, bands in the chosen currency, "Free" and "No price listed".
 - Shortlist and Hide in `report.html`, kept in the browser. The shortlist can be shown alone, copied as rows for Google Sheets, or downloaded as CSV.
@@ -40,6 +41,7 @@ All notable changes, newest first. The format follows [Keep a Changelog](https:/
 ### Fixed
 
 - Snippets no longer start or end mid-word.
+- Writing the report no longer crashes with `IndexError` when a snippet is one long word, such as a link's address.
 - The README said results are ranked. They are not: finds are browsed with filters.
 - Using a browser session before starting it raises a clear error instead of failing on `None`.
 - A find with no "how found" value no longer shows empty parentheses ("found on ()") in `report.html`.
