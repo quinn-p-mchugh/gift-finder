@@ -102,9 +102,16 @@ covers what you saved recently.
 
 The crawl saves each site as it finishes. Press Ctrl+C once to stop after
 the sites in progress (reports are still written), twice to stop at once.
-Run the same command again to continue. `--retry-failed` tries failed sites
-again; `--report-only` rebuilds the results without crawling; `--browse`
-opens them in Datasette when the run ends.
+
+To continue, run the same command again with the same `--out` folder. Every
+row an earlier run finished is skipped, and the log says how many. Pages
+those rows read are reused rather than opened again, so a run that was
+stopped and continued opens the same pages as one that never stopped. To
+crawl everything again, use a new `--out` folder.
+
+`--retry-failed` tries failed sites again; `--report-only` rebuilds the
+results without crawling; `--browse` opens them in Datasette when the run
+ends.
 
 ## How each link is checked
 
@@ -179,6 +186,8 @@ draws a new random order each time you press it.
   or add `--browse` to the gift-finder command to open it when the run ends.
 - `results.jsonl`, `run.log`: raw saved results (used to resume) and the
   full log.
+- `pages.jsonl`: the pages finished rows read, with their finds and the links
+  worth following, so a continued run does not open them again.
 
 Tables in `gift_finds.db`:
 

@@ -551,6 +551,33 @@ def test_resume_crawls_nothing_new(crawl):
     assert (out / "metadata.json").exists()
 
 
+def test_resumed_run_reuses_pages_of_finished_rows(crawl, tmp_path: Path):
+    """A run stopped after a site-wide row, then continued, opens no page twice.
+
+    The fixture's "Maker shop" bookmark (127.0.0.2/shop) is also a page the
+    site-wide row reads. An unbroken run reuses it; so must a resumed one.
+    """
+    export, out = tmp_path / "export.csv", tmp_path / "out"
+    _write_export(export, crawl.port)
+    args = [str(export), "--out", str(out), "--delay", "0", "--retries", "0", "--page-timeout", "10"]
+    args += ["--exclude-folder", "Gifts", "--offline-rates", "--only-domains", "127.0.0.2"]
+    before = Counter(GETS)
+    with pytest.MonkeyPatch.context() as patch:
+        _point_rules_at_fixtures(patch)
+        assert main([*args, "--limit", "1"]) == 0  # only the site-wide row: as if stopped there
+        assert main(args) == 0
+    gets = Counter(GETS)
+    gets.subtract(before)
+    assert gets[("127.0.0.2", "/")] == 1
+    assert gets[("127.0.0.2", "/shop")] == 1
+    log = (out / "run.log").read_text()
+    assert "Skipping 1 row already crawled in an earlier run" in log
+    assert "Reusing" in log and "pages.jsonl" in log
+    resumed = [f for f in golden_rows(Crawl(out, export, crawl.port))["finds"] if f["site"] == "127.0.0.2"]
+    unbroken = [f for f in golden_rows(crawl)["finds"] if f["site"] == "127.0.0.2"]
+    assert resumed and resumed == unbroken
+
+
 def test_datasette_opens_the_results(tmp_path: Path):
     """Datasette reads the database with its metadata: facets and search work."""
     import json
