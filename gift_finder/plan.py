@@ -8,10 +8,11 @@ from collections import OrderedDict
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 
-from .config import ITEM_HOSTS, KIND_SHOP, MODEL3D_HOSTS, YOUTUBE_HOSTS, CrawlSettings, NoCrawlRule
+from .config import ITEM_HOSTS, KIND_SHOP, MODEL3D_HOSTS, MULTI_TENANT_HOSTS, YOUTUBE_HOSTS, CrawlSettings, NoCrawlRule
 from .detect import is_designer_profile, signal_for_bookmark
 from .inputs import is_excluded
 from .models import Bookmark, Signal, Site, SiteResult
+from .owners import has_owner, learn_owners, site_key, site_root
 from .urls import (
     canonical,
     github_owner,
@@ -23,9 +24,8 @@ from .urls import (
     no_crawl_rule,
     path_segments,
     registrable_domain,
-    site_key,
-    site_root,
     unwrap_archive,
+    unwrap_redirect,
     youtube_channel_url,
 )
 
@@ -274,7 +274,8 @@ def _route_web(plan: CrawlPlan, bookmark: Bookmark, settings: CrawlSettings) -> 
         _route_github(plan, bookmark, settings)
     elif host_matches(host, settings.skip_hosts):
         plan.skip("Skipped host", bookmark)
-    elif host in ITEM_HOSTS:
+    elif host in ITEM_HOSTS or (host in MULTI_TENANT_HOSTS and not has_owner(bookmark.url)):
+        # A lone link on a shared host is one item: the rest of the host is other people's.
         _add(plan, site_key(bookmark.url), bookmark.url, bookmark, "item")
     elif settings.per_page and not is_home_page(bookmark.url):
         _add_saved_page(plan, bookmark)
@@ -300,14 +301,34 @@ def build_plan(
         The crawl plan.
     """
     plan = CrawlPlan()
-    for saved in bookmarks:
-        bookmark = replace(saved, url=unwrap_archive(saved.url))
+    unwrapped = [replace(saved, url=_unwrapped(saved.url)) for saved in bookmarks]
+    learn_owners(b.url for b in unwrapped)
+    for bookmark in unwrapped:
         if not _route_special(plan, bookmark, settings, excluded_folders, only_folders):
             _route_web(plan, bookmark, settings)
     LOG.info(
         "Planned %d sites, %d rows known without crawling, skipped %s", len(plan.sites), len(plan.direct), plan.skipped
     )
     return plan
+
+
+def _unwrapped(url: str) -> str:
+    """Undo an archive copy, and on a shared host a redirect or embed wrapper.
+
+    ``vimeo.com/api/oembed.xml?url=https://vimeo.com/1`` is the video
+    itself. Only shared hosts are unwrapped, because on other sites
+    ``?redirect=`` and ``?to=`` often belong to the page.
+
+    Args:
+        url: A saved link.
+
+    Returns:
+        The page it stands for.
+    """
+    url = unwrap_archive(url)
+    if host_of(url) in MULTI_TENANT_HOSTS:
+        return unwrap_redirect(url)
+    return url
 
 
 def page_key(url: str) -> str:

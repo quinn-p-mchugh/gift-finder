@@ -1,4 +1,4 @@
-"""Tests for inputs: URL arguments, stdin, browsers, Raindrop API, settings file."""
+"""Tests for inputs: URL arguments, stdin, browsers, Raindrop API, a user's rules file."""
 
 import asyncio
 import io
@@ -11,13 +11,13 @@ from pathlib import Path
 import pytest
 
 from gift_finder import browsers, raindrop_api, sources
-from gift_finder.cli import parse_args
-from gift_finder.config import PHRASE_RULES, PLATFORMS, CrawlSettings
+from gift_finder.cli import parse_args, settings_from_args
+from gift_finder.config import CrawlSettings
 from gift_finder.crawler import CrawlShared, SiteCrawler
-from gift_finder.detect import match_platform, signals_from_text
 from gift_finder.models import Bookmark, Site
+from gift_finder.owners import site_key
 from gift_finder.plan import build_plan, order_sites
-from gift_finder.urls import site_key, unwrap_archive
+from gift_finder.urls import unwrap_archive
 
 # -- positional inputs ----------------------------------------------------------
 
@@ -253,29 +253,32 @@ def test_terms_forbid_rows_and_item_keys():
         [],
         CrawlSettings(),
     )
-    product = plan.direct["saved:amazon.com/b09pwnyvyg"]
+    product = plan.direct["saved:amazon.com/gadget/dp/b09pwnyvyg"]
     assert product.status == "not-crawled" and "Amazon" in product.note
     assert product.signals[0].giftable and "Gadget" in product.signals[0].label
-    assert plan.direct["saved:amazon.com/maker"].signals[0].label == "Amazon storefront"
-    for key in ("saved:amzn.to", "saved:linkedin.com/ana", "saved:x.com/ana", "saved:instagram.com/ana"):
+    assert plan.direct["saved:amazon.com/shop/maker"].signals[0].label == "Amazon storefront"
+    for key in ("saved:amzn.to", "saved:linkedin.com/in/ana", "saved:x.com/ana/status/1", "saved:instagram.com/ana"):
         assert plan.direct[key].status == "not-crawled", key
-    assert {"reddit.com/bikecommuting", "addons.mozilla.org/ublock-origin", "old-shop.org"} <= set(plan.sites)
+    assert plan.sites["reddit.com/r/bikecommuting/comments/1/x"].source == "item"
+    assert {"addons.mozilla.org/en-us/firefox/addon/ublock-origin", "old-shop.org"} <= set(plan.sites)
 
 
 def test_crawler_never_opens_forbidden_sites():
     """The crawler refuses to request a site whose terms forbid bots."""
-    crawler = SiteCrawler(CrawlShared(None, None, CrawlSettings()), None, Site("a.org", "https://a.org/"))
+    crawler = SiteCrawler(CrawlShared(None, CrawlSettings()), None, Site("a.org", "https://a.org/"))
     assert asyncio.run(crawler._open("https://www.amazon.com/dp/B09PWNYVYG")) is None
     assert asyncio.run(crawler._raw("https://x.com/ana")) is None
     assert "Amazon terms" in crawler.result.signals[0].label
 
 
 def test_owner_keys_for_big_sites():
-    """Items on shared hosts get their own keys."""
-    assert site_key("https://play.google.com/store/apps/details?id=org.fdroid") == "play.google.com/org.fdroid"
-    assert site_key("https://docs.google.com/document/d/XYZ/edit") == "docs.google.com/xyz"
-    assert site_key("https://www.goodreads.com/book/show/123.Title") == "goodreads.com/123.title"
-    assert site_key("https://pypi.org/project/requests/") == "pypi.org/requests"
+    """A lone link on a shared host is its own row, query and all."""
+    assert site_key("https://play.google.com/store/apps/details?id=org.fdroid") == (
+        "play.google.com/store/apps/details?id=org.fdroid"
+    )
+    assert site_key("https://docs.google.com/document/d/XYZ/edit") == "docs.google.com/document/d/xyz/edit"
+    assert site_key("https://www.goodreads.com/book/show/123.Title") == "goodreads.com/book/show/123.title"
+    assert site_key("https://pypi.org/project/requests/") == "pypi.org/project/requests"
     assert unwrap_archive("https://example.org/web/x") == "https://example.org/web/x"
 
 
@@ -288,7 +291,7 @@ def test_order_mixes_domains():
     assert [s.key for s in order_sites(sites)] == ["1", "4", "5", "2", "3"]
 
 
-# -- options and settings file -------------------------------------------------------
+# -- options and rules files -------------------------------------------------------
 
 
 def test_folder_options():
@@ -307,32 +310,120 @@ def test_folder_options():
     assert list(plan.sites) == ["a.org"]
 
 
-def test_user_config(tmp_path: Path):
-    """A settings file adds platforms, phrases and skip hosts."""
-    from gift_finder.userconfig import load_user_config
+@pytest.fixture
+def built_in_rules():
+    """Put the built-in rules back after a test adds a user's rules to them."""
+    from gift_finder import config
 
-    path = tmp_path / "settings.json"
+    lists = {name: type(v)(v) for name, v in config.RULE_LISTS.items()}
+    patterns = {name: (list(p._sources), p.pattern) for name, p in config.RULE_PATTERNS.items()}
+    tables = [list(t) for t in (config.PLATFORMS, config.PHRASE_RULES, config.NO_CRAWL_RULES, config.SHOPIFY_TYPES)]
+    aliases = {host: list(prefixes) for host, prefixes in config.OWNER_ALIASES.items()}
+    yield
+    config.OWNER_ALIASES.clear()
+    config.OWNER_ALIASES.update(aliases)
+    for name, saved in lists.items():
+        target = config.RULE_LISTS[name]
+        target.clear()
+        if isinstance(target, set):
+            target.update(saved)
+        else:
+            target.extend(saved)
+    for name, (saved_sources, pattern) in patterns.items():
+        config.RULE_PATTERNS[name]._sources, config.RULE_PATTERNS[name].pattern = saved_sources, pattern
+    for target, saved in zip(
+        (config.PLATFORMS, config.PHRASE_RULES, config.NO_CRAWL_RULES, config.SHOPIFY_TYPES), tables, strict=True
+    ):
+        target[:] = saved
+
+
+def test_rules_file_adds_to_every_kind_of_rule(tmp_path: Path, built_in_rules):
+    """A user's rules file uses the built-in files' format, and its entries take effect everywhere."""
+    from gift_finder import crawler, detect, owners, urls
+    from gift_finder.config import load_rules_file
+
+    path = tmp_path / "my-rules.toml"
     path.write_text(
-        json.dumps(
-            {
-                "platforms": [{"match": "tipjar.example", "name": "Tip Jar", "kind": "tip"}],
-                "phrases": [{"pattern": r"\bgift an adoption\b", "kind": "gift", "label": "Gift adoption"}],
-                "skip_hosts": ["Intranet.example.org"],
-            }
-        )
+        """
+skip = ["Intranet.example.org"]
+shorteners = ["go.example"]
+follow_strong = '\\bpatronage\\b'
+
+[[platform]]
+match = "tipjar.example"
+name = "Tip Jar"
+kind = "tip"
+
+[[phrase]]
+label = "Gift adoption"
+kind = "gift"
+pattern = '\\bgift an adoption\\b'
+
+[[owner_alias]]
+host = "x.com"
+strip = "i/user"
+
+[shopify_types]
+book = '\\bchapbook\\b'
+""",
+        encoding="utf-8",
     )
-    before = (len(PLATFORMS), len(PHRASE_RULES))
-    try:
-        assert load_user_config(path) == frozenset({"intranet.example.org"})
-        assert match_platform("https://tipjar.example/ana").name == "Tip Jar"
-        assert signals_from_text("https://z.org", "You can gift an adoption today")[0].label == "Gift adoption"
-    finally:
-        del PLATFORMS[0], PHRASE_RULES[0]
-    assert (len(PLATFORMS), len(PHRASE_RULES)) == before
-    bad = tmp_path / "bad.json"
-    bad.write_text(json.dumps({"platforms": [{"match": "a", "name": "A", "kind": "nope"}]}))
+    load_rules_file(path)
+    assert detect.match_platform("https://tipjar.example/ana").name == "Tip Jar"
+    assert detect.signals_from_text("https://z.org", "You can gift an adoption today")[0].label == "Gift adoption"
+    assert "intranet.example.org" in settings_from_args(parse_args(["x.org"])).skip_hosts
+    assert urls.is_shortener("https://go.example/abc")
+    assert crawler.follow_priority("https://a.org/x", "Patronage") == 1
+    assert detect.shopify_kind("Chapbook") == "Book"
+    assert owners.owner_path("https://x.com/i/user/ana/likes") == (["ana", "likes"], False)
+    assert crawler.follow_priority("https://a.org/x", "Donate") == 1  # built-in words still work
+
+
+def test_readme_rules_example_loads(tmp_path: Path, built_in_rules):
+    """The example in the README's "Your own rules" is a working rules file."""
+    import re
+
+    from conftest import ROOT
+
+    from gift_finder import detect
+    from gift_finder.config import load_rules_file
+
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    example = re.search(r"## Your own rules.*?```toml\n(.*?)```", readme, re.S).group(1)
+    path = tmp_path / "example.toml"
+    path.write_text(example, encoding="utf-8")
+    load_rules_file(path)
+    assert detect.match_platform("https://tipjar.example/ana").name == "Tip Jar"
+
+
+def test_rules_file_mistakes_are_explained(tmp_path: Path, built_in_rules):
+    """Unknown names, bad kinds and broken TOML stop the run with a message."""
+    from gift_finder.config import load_rules_file
+
+    for text, message in (
+        ('platforms = ["x"]', "Unknown rule names"),
+        ('[[platform]]\nmatch = "a"\nname = "A"\nkind = "nope"', "Unknown kind"),
+        ("skip = [", "my-rules.toml"),
+        ("skip = 3", "Expected a list of strings"),
+        ('[[owner_alias]]\nhost = "x.com"', "needs host and strip"),
+        ('[[phrase]]\nlabel = "A"\nkind = "gift"\npattern = "x"\nskip = ["a.org"]', "must come before"),
+    ):
+        path = tmp_path / "my-rules.toml"
+        path.write_text(text, encoding="utf-8")
+        with pytest.raises(ValueError, match=message):
+            load_rules_file(path)
+
+
+def test_rules_file_with_a_mistake_changes_nothing(tmp_path: Path, built_in_rules):
+    """A bad entry late in the file leaves the earlier ones unapplied too."""
+    from gift_finder import config
+
+    before = (len(config.PLATFORMS), set(config.SHORTENER_HOSTS))
+    path = tmp_path / "my-rules.toml"
+    path.write_text('shorteners = ["go.example"]\n[[platform]]\nmatch = "a"\nname = "A"\nkind = "nope"\n')
     with pytest.raises(ValueError):
-        load_user_config(bad)
+        config.load_rules_file(path)
+    assert (len(config.PLATFORMS), set(config.SHORTENER_HOSTS)) == before
 
 
 # -- found by running a real 19,000-bookmark Raindrop export ---------------------------------
@@ -386,12 +477,12 @@ def test_item_sites_read_only_saved_pages():
         CrawlSettings(),
     )
     assert {k: s.source for k, s in plan.sites.items()} == {
-        "edx.org/delftx-solar-energy-engineering": "item",
-        "edx.org/permaculture": "item",
-        "coursera.org/climate": "item",
-        "ankiweb.net/1896102355": "item",
+        "edx.org/masters/micromasters/delftx-solar-energy-engineering": "item",
+        "edx.org/learn/permaculture": "item",
+        "coursera.org/specializations/climate": "item",
+        "ankiweb.net/shared/info/1896102355": "item",
     }
-    assert plan.sites["edx.org/permaculture"].start_url == "https://www.edx.org/learn/permaculture"
+    assert plan.sites["edx.org/learn/permaculture"].start_url == "https://www.edx.org/learn/permaculture"
 
 
 def test_newest_bookmarks_first():
