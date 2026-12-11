@@ -6,6 +6,7 @@ All notable changes, newest first. The format follows [Keep a Changelog](https:/
 
 ### Changed
 
+- In the **What it is** filter, rows keep a space for the ▸ button only when a row beside them has one. A list with nothing to open now lines up with its search box and the other filters, and labels still line up wherever a ▸ shows, as in a tree view.
 - A run that was stopped and continued no longer opens pages again that finished rows already read. Those pages, with their finds and the links worth following, are saved to a new `pages.jsonl` and reused, as in a run that never stopped. Before, a saved page's row could load its site's shop page a second time after a restart. The log now says how many rows an earlier run already crawled, and how many of those failed.
 
 - The **What it is** filter opens into groups. Products are sorted into [Shopify's Standard Product Taxonomy](https://github.com/Shopify/product-taxonomy) (rules in `gift_finder/rules/categories.toml` first, then the model2vec `minishlab/potion-base-8M` embedding model), and other kinds into groups such as "Political campaigns" or "Creator memberships". `gift_finds.db` gains `category` and `shopify_category`. A monthly workflow opens a pull request when Shopify releases a new taxonomy.

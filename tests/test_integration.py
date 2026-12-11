@@ -777,6 +777,19 @@ def test_report_what_it_is_search_finds_groups_at_any_level(tmp_path: Path):
     _drive(tmp_path, steps)
 
 
+def test_report_what_it_is_rows_line_up_with_its_search_box(tmp_path: Path):
+    """When no kind splits into groups, no space is kept for a ▸ and the boxes line up with the search box."""
+
+    async def steps(page):
+        facet = 'aside [data-facet-box="kind"]'
+        assert await page.locator(f"{facet} .twisty, {facet} .twisty-space").count() == 0
+        search = await page.locator("input[data-tree-find]").bounding_box()
+        first = await page.locator(f'{facet} input[type="checkbox"]').first.bounding_box()
+        assert abs(first["x"] - search["x"]) <= 4  # the browser's own checkbox margin
+
+    _drive(tmp_path, steps)
+
+
 def test_report_top_bar_hides_and_comes_back(tmp_path: Path):
     """Hide top bar puts the bar away across a reload; Show top bar and the / key bring it back."""
 
