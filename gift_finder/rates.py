@@ -80,6 +80,10 @@ def _download(url: str, folder: Path) -> Path | None:
     return target
 
 
+NA_VALUES = frozenset({"", "N/A", " N/A"})
+"""Missing rates. The daily file puts a space after each comma, which CurrencyConverter's default misses."""
+
+
 def _from_file(path: str, source: str) -> Rates:
     """Read rates from an ECB file (CSV or zip).
 
@@ -90,9 +94,13 @@ def _from_file(path: str, source: str) -> Rates:
     Returns:
         The rates for the latest day in the file.
     """
-    converter = CurrencyConverter(path)
-    per_eur = {code: float(converter.convert(1, "EUR", code)) for code in sorted(converter.currencies)}
-    per_eur["EUR"] = 1.0
+    converter = CurrencyConverter(path, na_values=NA_VALUES)
+    per_eur = {"EUR": 1.0}
+    for code in sorted(converter.currencies - {"EUR"}):
+        try:
+            per_eur[code] = float(converter.convert(1, "EUR", code))
+        except Exception:  # the ECB sometimes publishes "N/A" for one currency; keep the others
+            LOG.debug("No rate for %s in %s", code, path)
     date = max(bounds.last_date for bounds in converter.bounds.values()).isoformat()
     return Rates(per_eur=per_eur, date=date, source=source)
 

@@ -15,17 +15,18 @@ from pathlib import Path
 from types import FrameType
 from typing import TYPE_CHECKING, Any
 
-from . import __version__
+from . import __version__, netguard
 from .browsers import BROWSER_NAMES
-from .config import DEFAULT_EXCLUDED_FOLDERS, DEFAULT_SKIP_HOSTS, ROBOTS_AGENT, CrawlSettings
+from .config import DEFAULT_EXCLUDED_FOLDERS, DEFAULT_SKIP_HOSTS, ROBOTS_AGENT, CrawlSettings, load_rules_file
 from .memory import RunMemory
 from .models import Bookmark, Site, SiteResult
+from .owners import site_key
 from .plan import CrawlPlan, build_plan, order_sites
 from .rates import load_rates
 from .report import write_reports
 from .sources import collect
 from .storage import RETRYABLE_STATUSES, ResultStore
-from .urls import host_of, registrable_domain, site_key
+from .urls import host_of, registrable_domain, unwrap_archive
 
 if TYPE_CHECKING:
     from .browser import BrowserSession
@@ -162,7 +163,14 @@ def _add_crawl_options(p: argparse.ArgumentParser) -> None:
     crawl.add_argument("--delay", type=float, default=1.0, help="seconds between pages on one site")
     crawl.add_argument("--retries", type=int, default=1)
     crawl.add_argument("--user-agent", default="", help="full user-agent string to send")
-    crawl.add_argument("--config", type=Path, help="JSON settings file (extra platforms, phrases, rules)")
+    crawl.add_argument(
+        "--rules",
+        type=Path,
+        action="append",
+        default=[],
+        metavar="FILE",
+        help="a TOML file of your own rules, in the format of gift_finder/rules/*.toml (repeatable)",
+    )
     for flag, text in (
         ("--no-github", "skip GitHub sponsor checks"),
         ("--no-youtube-videos", "do not resolve single videos to their channel"),
@@ -225,12 +233,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     return args
 
 
-def settings_from_args(args: argparse.Namespace, extra_skip: frozenset = frozenset()) -> CrawlSettings:
+def settings_from_args(args: argparse.Namespace) -> CrawlSettings:
     """Translate options into crawl settings.
 
     Args:
         args: Parsed options.
-        extra_skip: Hosts to skip from a settings file.
 
     Returns:
         Crawl settings.
@@ -255,7 +262,7 @@ def settings_from_args(args: argparse.Namespace, extra_skip: frozenset = frozens
         user_agent=args.user_agent,
         per_domain=max(1, args.per_domain),
         per_page=not args.per_site,
-        skip_hosts=frozenset(DEFAULT_SKIP_HOSTS | set(args.skip_domains) | extra_skip),
+        skip_hosts=frozenset(DEFAULT_SKIP_HOSTS | set(args.skip_domains)),
     )
 
 
@@ -656,22 +663,18 @@ def merged_results(plan: CrawlPlan, store: ResultStore) -> dict[str, SiteResult]
     return results
 
 
-def read_inputs(args: argparse.Namespace) -> tuple[list[Bookmark], frozenset[str]]:
-    """Read the bookmarks and the optional settings file.
+def read_inputs(args: argparse.Namespace) -> list[Bookmark]:
+    """Read the user's rules files, then the bookmarks.
 
     Args:
         args: Parsed options.
 
     Returns:
-        The bookmarks and the extra hosts to skip from the settings file.
+        The bookmarks.
     """
-    from .userconfig import load_user_config
-
-    extra_skip = load_user_config(args.config) if args.config else frozenset()
-    bookmarks = collect(
-        args.inputs, _split(args.browser), args.browser_file, args.raindrop_token, args.raindrop_collection
-    )
-    return bookmarks, extra_skip
+    for path in args.rules:
+        load_rules_file(path)
+    return collect(args.inputs, _split(args.browser), args.browser_file, args.raindrop_token, args.raindrop_collection)
 
 
 def crawl_planned(
@@ -734,11 +737,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return 2
     try:
-        bookmarks, extra_skip = read_inputs(args)
+        bookmarks = read_inputs(args)
     except (OSError, ValueError, KeyError) as exc:
         LOG.error("%s", exc)
         return 2
-    settings = settings_from_args(args, extra_skip)
+    settings = settings_from_args(args)
+    netguard.allow_hosts(host_of(unwrap_archive(b.url)) for b in bookmarks)  # an intranet bookmark may be opened
     plan = build_plan(bookmarks, args.exclude, settings, args.only)
     store = ResultStore(args.out / "results.jsonl")
     if not args.report_only and not crawl_planned(plan, store, settings, args, len(bookmarks)):

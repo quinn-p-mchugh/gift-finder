@@ -280,10 +280,13 @@ def _point_rules_at_fixtures(patch: pytest.MonkeyPatch) -> None:
     Args:
         patch: The monkeypatch to apply the changes with.
     """
-    from gift_finder import cli, crawler, detect, plan, urls
+    from gift_finder import cli, crawler, detect, netguard, owners, plan, urls
+
+    patch.setattr(netguard, "ALLOW_ALL_LOCAL", True)  # every fixture site is on 127.0.0.x
 
     patch.setattr(urls, "SHORTENER_HOSTS", frozenset({"127.0.0.7"}))
-    patch.setattr(urls, "MULTI_TENANT_HOSTS", urls.MULTI_TENANT_HOSTS | {"127.0.0.9"})
+    patch.setattr(owners, "MULTI_TENANT_HOSTS", owners.MULTI_TENANT_HOSTS | {"127.0.0.9"})
+    patch.setattr(plan, "MULTI_TENANT_HOSTS", plan.MULTI_TENANT_HOSTS | {"127.0.0.9"})
     patch.setattr(urls, "WIKIPEDIA_SUFFIX", "127.0.0.10")
     patch.setattr(detect, "MODEL3D_HOSTS", frozenset({"127.0.0.9"}))
     patch.setattr(plan, "MODEL3D_HOSTS", frozenset({"127.0.0.9"}))
@@ -680,6 +683,30 @@ def test_report_converts_prices(tmp_path: Path):
         await page.select_option("#currency", "EUR")
         assert "≈ €" in await page.text_content("#results")
         assert "€" in await page.text_content('aside [data-facet-box="price"]')
+
+    _drive(tmp_path, steps)
+
+
+def test_report_shuffle_button_draws_a_new_order(tmp_path: Path):
+    """Each press of Shuffle draws a new order and keeps the filters in use."""
+
+    async def titles(page) -> list[str]:
+        """Return the card titles in page order."""
+        return await page.locator(".card h3").all_text_contents()
+
+    async def steps(page):
+        await page.click("#view-all")
+        await page.evaluate("Math.random = () => 0")
+        await page.click("#reshuffle")
+        first = await titles(page)
+        assert await page.input_value("#sort") == "shuffle"
+        assert await page.text_content("#count") == f"Shuffled: {ALL}"
+        await page.evaluate("Math.random = () => 0.999")
+        await page.keyboard.press("Enter")
+        assert await titles(page) != first
+        assert sorted(await titles(page)) == sorted(first)
+        assert await page.evaluate("document.activeElement.id") == "reshuffle"
+        assert await page.get_attribute("#view-all", "aria-pressed") == "true"
 
     _drive(tmp_path, steps)
 

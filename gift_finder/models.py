@@ -159,15 +159,3 @@ class SiteResult:
             signals=signals,
             note=data.get("note", ""),
         )
-
-
-def first_or_none(items: list) -> object | None:
-    """Return the first element of a list, or None when it is empty.
-
-    Args:
-        items: Any list.
-
-    Returns:
-        The first element or None.
-    """
-    return items[0] if items else None

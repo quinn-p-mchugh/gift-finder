@@ -51,7 +51,7 @@ from .config import (
     Platform,
 )
 from .models import Signal
-from .urls import absolute, host_matches, host_of, origin_of, unwrap_redirect
+from .urls import absolute, host_matches, host_of, is_web_url, origin_of, unwrap_redirect
 
 SNIPPET_WIDTH = 100
 """Characters of context kept on each side of a matched phrase."""
@@ -143,6 +143,8 @@ def match_platform(url: str) -> Platform | None:
     Returns:
         The matching platform, or None.
     """
+    if not is_web_url(url):
+        return None  # "javascript://github.com/sponsors/x" names a platform but is not a link to it
     lowered = url.lower()
     host = host_of(url)
     for platform in PLATFORMS:
@@ -253,7 +255,7 @@ def is_platform_site_page(url: str, platform: Platform) -> bool:
     if "/" in platform.match:
         return False
     host = host_of(url)
-    if host.endswith(f".{platform.match}") and PLATFORM_SERVICE_HOSTS.match(host):
+    if host.endswith(f".{platform.match}") and PLATFORM_SERVICE_HOSTS.search(host):
         return True  # privacy.patreon.com, help.gumroad.com
     if host not in (platform.match, f"www.{platform.match}"):
         return False

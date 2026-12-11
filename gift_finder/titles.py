@@ -17,7 +17,8 @@ from urllib.parse import urlparse
 from .config import MULTI_TENANT_HOSTS, PHRASE_RULES, SHARED_SUFFIXES
 from .detect import match_platform, squash
 from .models import Signal
-from .urls import host_of, owner_segments
+from .owners import owner_path
+from .urls import host_of
 
 GENERIC_LINK_TEXT = re.compile(
     r"^(buy( it)?( now)?|get( it| template| this)?|purchase|puchase|shop( now)?|order( now)?|donate( now)?|"
@@ -103,8 +104,9 @@ def owner_name(url: str) -> str:
     on_subdomain = parent in SHARED_SUFFIXES or (platform is not None and parent == platform.match)
     if len(labels) > 2 and labels[0] != "www" and on_subdomain:
         name = labels[0]
-    elif host in MULTI_TENANT_HOSTS and owner_segments(url):
-        name = owner_segments(url)[-1].lstrip("@")
+    elif host in MULTI_TENANT_HOSTS and owner_path(url)[0]:
+        segments, handle = owner_path(url)
+        name = (segments[-1] if handle else segments[0]).lstrip("@")
     else:
         return ""
     return sentence_case(re.sub(r"[-_]+", " ", name)) if OWNER_NAME.match(name) else ""
@@ -296,7 +298,7 @@ def trim_snippet(text: str, limit: int = SNIPPET_LIMIT) -> str:
     if len(text) < 60:
         return text
     words = text.split(" ")
-    if words[0][:1].islower() and len(words) > 1:
+    if len(words) > 1 and words[0][:1].islower():
         words = words[1:]
         words[0] = "…" + words[0]
     out = " ".join(words)

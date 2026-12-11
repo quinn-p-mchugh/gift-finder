@@ -46,6 +46,7 @@ from .config import (
 )
 from .memory import HOME, OTHER, PAGE, SITE, RunMemory
 from .models import PageResult, Signal, Site, SiteResult
+from .owners import site_key
 from .robots import RobotsCache
 from .urls import (
     absolute,
@@ -61,7 +62,6 @@ from .urls import (
     origin_of,
     same_owner,
     same_site,
-    site_key,
     unwrap_redirect,
 )
 
@@ -491,7 +491,6 @@ class CrawlShared:
     """What every row of a run shares.
 
     Attributes:
-        session: Browser session (for raw requests and contexts).
         robots: Shared robots.txt cache.
         settings: Crawl settings.
         seen: Keys already crawled in this run, shared by every site:
@@ -500,7 +499,6 @@ class CrawlShared:
             checks, dead or blocked sites).
     """
 
-    session: BrowserSession
     robots: RobotsCache
     settings: CrawlSettings
     seen: set[str] = field(default_factory=set)
@@ -523,7 +521,6 @@ class SiteCrawler:
             context: Browser context acquired for this site.
             site: Site to crawl.
         """
-        self._session = shared.session
         self._context = context
         self._robots = shared.robots
         self._settings = shared.settings
@@ -1391,7 +1388,7 @@ async def crawl_site(
     """
     context = await session.acquire()
     memory = memory if memory is not None else RunMemory()
-    crawler = SiteCrawler(CrawlShared(session, robots, settings, seen, memory), context, site)
+    crawler = SiteCrawler(CrawlShared(robots, settings, seen, memory), context, site)
     try:
         result = await asyncio.wait_for(crawler.run(), timeout=settings.site_timeout_s)
         if site.source == "web" and is_site_wide_failure(result):

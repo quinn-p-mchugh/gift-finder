@@ -44,7 +44,8 @@ from .detect import (
     squash,
 )
 from .models import Signal
-from .urls import brand_token, canonical, host_of, same_site, site_key
+from .owners import site_key
+from .urls import brand_token, canonical, host_of, same_site
 
 PRODUCT_METHODS = ("shopify", "jsonld", "meta")
 """Detectors that describe one product or event, best first."""
