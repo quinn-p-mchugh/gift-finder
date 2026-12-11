@@ -82,6 +82,8 @@ MODEL_REVISION: str = _RULES["model"]["revision"]
 """The model's pinned revision (a commit of its repository)."""
 MODEL_MB: int = _RULES["model"]["download_mb"]
 """Rough size of the model's download in MB, said before it starts."""
+MODEL_SKIP: list[str] = _RULES["model"]["skip_files"]
+"""Patterns of the model's files not downloaded, because model2vec does not read them."""
 MIN_SCORE: float = _RULES["model"]["min_score"]
 """Similarity below which a product is "Other item"."""
 EXCLUDED: tuple[str, ...] = tuple(_RULES["model"]["exclude"])
@@ -201,10 +203,12 @@ def _model_path() -> str:
     from huggingface_hub.errors import LocalEntryNotFoundError
 
     try:
-        return str(snapshot_download(MODEL_NAME, revision=MODEL_REVISION, local_files_only=True))
+        return str(
+            snapshot_download(MODEL_NAME, revision=MODEL_REVISION, ignore_patterns=MODEL_SKIP, local_files_only=True)
+        )
     except LocalEntryNotFoundError:
         print(f"Downloading the product category model (about {MODEL_MB} MB, first run only).", file=sys.stderr)
-        return str(snapshot_download(MODEL_NAME, revision=MODEL_REVISION))
+        return str(snapshot_download(MODEL_NAME, revision=MODEL_REVISION, ignore_patterns=MODEL_SKIP))
 
 
 @lru_cache(maxsize=1)

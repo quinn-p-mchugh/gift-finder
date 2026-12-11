@@ -244,12 +244,13 @@ def _fake_hub(monkeypatch, cached: bool) -> list[bool]:
 
     calls: list[bool] = []
 
-    def fake_download(name: str, revision: str, local_files_only: bool = False) -> str:
+    def fake_download(name: str, revision: str, ignore_patterns: list[str], local_files_only: bool = False) -> str:
         """Record the call; fail a cache-only lookup when nothing is cached.
 
         Args:
             name: Model name.
             revision: Pinned revision.
+            ignore_patterns: Files not to download; must leave out the ONNX copy.
             local_files_only: Look in the cache only.
 
         Returns:
@@ -258,6 +259,7 @@ def _fake_hub(monkeypatch, cached: bool) -> list[bool]:
         Raises:
             LocalEntryNotFoundError: On a cache-only lookup with nothing cached.
         """
+        assert "onnx/*" in ignore_patterns
         calls.append(local_files_only)
         if local_files_only and not cached:
             raise LocalEntryNotFoundError("not cached")
@@ -288,4 +290,4 @@ def test_a_first_download_says_one_line(monkeypatch, capsys):
     calls = _fake_hub(monkeypatch, cached=False)
     assert categories._model_path() == "/models/potion"
     assert calls == [True, False]
-    assert capsys.readouterr().err == "Downloading the product category model (about 60 MB, first run only).\n"
+    assert capsys.readouterr().err == "Downloading the product category model (about 30 MB, first run only).\n"
