@@ -720,9 +720,9 @@ def crawl_planned(
     )
     hours = estimate_hours(todo, settings)
     LOG.info(
-        "Rough time needed: %.1f hours. Progress is saved, so you can stop with Ctrl+C "
+        "Rough time needed: %s. Progress is saved, so you can stop with Ctrl+C "
         "and run the same command later to continue.%s",
-        hours,
+        format_duration(hours * 3600),
         " To go faster: --quick, --only-folder, --limit or --concurrency." if hours > 2 else "",
     )
     try:
