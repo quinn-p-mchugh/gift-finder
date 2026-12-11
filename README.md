@@ -16,7 +16,9 @@ pipx install git+https://github.com/quinn-p-mchugh/gift-finder   # or: pip insta
 python3 -m playwright install chromium
 ```
 
-Python 3.11 or newer. The only dependency is Playwright.
+Python 3.11 or newer. The first report downloads a small embedding model
+(about 30 MB, once) that sorts products into categories; see
+[How finds are grouped](#how-finds-are-grouped).
 
 ## Give it links
 
@@ -148,6 +150,10 @@ draws a new random order each time you press it.
     was found and where. Each has an **i** button that explains it and its
     options. Filters in use show as chips you can remove, and the page
     address keeps them, so Back undoes a filter and a bookmark returns to it.
+  - **What it is** opens into groups: press ▸ next to a type, such as
+    "Shop / merch (physical)", to see the groups inside it ("Apparel &
+    accessories", then "Clothing"). Only groups with finds are shown.
+    Ticking a group shows only that group.
   - **Prices in** shows every price in the currency you pick, converted at
     the European Central Bank's daily reference rates (so approximate), with
     the page's own price next to it. The price filter follows the currency.
@@ -173,7 +179,7 @@ Tables in `gift_finds.db`:
 
 | Table | One row per | Useful columns |
 | --- | --- | --- |
-| `finds` | gift or support option | title, kind, price, price_amount, price_currency, price_usd, price_band, giftable, physical, link, saved_title, folder, saved, platform, how_found, scope |
+| `finds` | gift or support option | title, kind, category, shopify_category, price, price_amount, price_currency, price_usd, price_band, giftable, physical, link, saved_title, folder, saved, platform, how_found, scope |
 | `saved_links` | saved link | status, finds, site_wide_finds, note |
 | `sites` | website or creator | status, saved_links, finds, pages_visited |
 | `rates` | currency | per_eur, date, source |
@@ -205,6 +211,85 @@ home page), `robots` (robots.txt disallows it), `blocked`, `dead`,
 `timeout`, `rate-limited` or `error`. `--retry-failed` retries `blocked`,
 `timeout`, `rate-limited` and `error`.
 
+## How finds are grouped
+
+Every find has a **kind** ("Donation", "Shop / merch (physical)") and, under
+it, a **group** (`category` in `gift_finds.db`). The **What it is** filter
+shows both: press ▸ next to a kind to see its groups.
+
+### Step 1: the kind
+
+The kind comes from how the find was found: the platform (Patreon is a
+membership), the words on the link or button ("Donate"), the store's own
+product type ("Booklet" is a book), and the `[[product_kind]]` rules in
+`gift_finder/rules/crawl.toml` (a product called "Monthly Print & Digital"
+is a membership). See [What it looks for](#what-it-looks-for).
+
+### Step 2: the group
+
+The group is picked inside the kind. It never changes the kind: if a find
+is filed under the wrong kind, fix step 1, not step 2.
+
+- **Shop items** are sorted into
+  [Shopify's Standard Product Taxonomy](https://github.com/Shopify/product-taxonomy),
+  an open (MIT) list of about 14,600 product categories that Shopify
+  maintains and releases every few months. The report shows the first two
+  levels ("Home & garden > Plants"); `shopify_category` keeps the full path.
+  1. A rule in `gift_finder/rules/categories.toml` is tried first ("tee"
+     or "hoodie" is a clothing top, "sticker" a decorative sticker). Rules
+     exist for words the model reads the wrong way.
+  2. Otherwise [model2vec](https://github.com/MinishLab/model2vec) with the
+     `minishlab/potion-base-8M` model compares the product's name (and the
+     store's product type) with the name of every Shopify category, by
+     meaning, and picks the closest.
+  3. If nothing is close enough, the item is "Other item". A shop found as a
+     whole, not one item, is "Whole shop or store".
+- **Every other kind** is grouped by the platform or words that found it,
+  with the `[[group]]` rules in the same file: ActBlue is "Political
+  campaigns", Patreon "Creator memberships". Books use Shopify's names
+  ("Books", "Magazines & newspapers").
+
+### Why Shopify's categories are used only for shop items
+
+Shopify's taxonomy lists products. Most kinds are not products, and the
+rest do not have useful groups in it:
+
+| Kind | In Shopify's taxonomy |
+| --- | --- |
+| Donation, Membership, Tip, Sponsorship, Newsletter, Crowdfunding | Not at all |
+| Course, Tickets / event, Gift option | One category each ("Online Courses", "Event Tickets", "Gift Cards"), with nothing under it |
+| Book | Print, e-book or audiobook, which finds rarely say |
+| Coaching / service | By industry (legal, tax, real estate), which finds rarely say |
+| Digital product | By subject (AI, antivirus software), which a "Google Play" link does not say |
+
+Sorting by meaning also needs a name to compare. Shop items have one
+("Organic Cotton Duvet Cover"); most other finds only have a platform or a
+button ("Donate", "Upgrade to Pro"). Their own words are the better guide.
+
+For the same reason, the model never files a shop item in the Shopify
+categories that are other kinds here (gift cards, services, software,
+online courses, event tickets), that are not physical (podcasts,
+printables), or that are not products (add-ons such as warranties and
+shipping insurance, and "Uncategorized"). These are listed under `exclude`
+in `categories.toml`. A real gift card or course gets its own kind in step
+1; a shop item whose name only sounds like one ("Gift Box") must not end up
+as "Shop / merch (physical) > Gift cards".
+
+### How well it works
+
+On 107 real products the rules and model filed 98 in the right group, 7 as
+"Other item", and 2 in a wrong one. Those examples were also used to write
+the rules, so expect more mistakes on new products: in a check of 40 others,
+31 were right, 5 "Other item", and 3 or 4 wrong. A wrong group never hides a
+find, because it still counts under its kind. Fix one with a rule (see
+CONTRIBUTING.md).
+
+The model is downloaded once (about 30 MB) and pinned to one version, so
+the same product is always filed the same way. If it cannot be downloaded,
+shop items are filed by the rules alone and the rest are "Other item". A
+monthly GitHub Action opens a pull request when Shopify releases a new
+taxonomy.
+
 ## What it looks for
 
 - Links to about 100 support platforms: Patreon, Ko-fi, Buy Me a Coffee,
@@ -223,6 +308,11 @@ home page), `robots` (robots.txt disallows it), `blocked`, `dead`,
   product variants are left out.
 - Shopify product lists: real gift cards first, then products; shipping
   protection, tips, deposits, free and sold-out items are left out.
+- A "product" that is not a physical item is filed under its real kind:
+  by the store's product type ("Booklet" is a book), or by its name, link
+  and store ("Monthly Print & Digital" is a membership, a page under
+  `/pricing` is a plan, "(Signed)" is a book, books from a store named
+  "...books" are books unless the name says tee, tote or similar).
 - Store platforms (WooCommerce, Squarespace ...) only when a page shows
   products. Links to other people's articles (a Substack post a blog
   quotes) are not counted as ways to support the blog; affiliate redirect

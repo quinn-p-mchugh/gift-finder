@@ -83,3 +83,68 @@ course = '\b(training|course|class|workshop|lesson|tuition)s?\b'
 event = '\b(tickets?|events?|admission|passes?)\b'
 digital = '\b(digital|downloads?|templates?|presets?|software|license)s?\b'
 membership = '\b(membership|subscription)s?\b'
+# lifestraw.com files "Give safe water" under the type "donations".
+donation = '\bdonations?\b'
+# Products that are not physical items, read from the product's name, the
+# link to it, and the store's host. Used for products from structured data,
+# page tags and Shopify stores with no telling product type. A rule matches
+# when every part it has matches (`name`, `link`, `host`) and `unless` does
+# not match the name. First match wins.
+[[product_kind]]
+# sandplay.org: "STA Associate Membership Gift", "Journal Subscription Gift".
+kind = 'gift'
+name = '\b(gift (memberships?|subscriptions?)|(memberships?|subscriptions?) gift)\b'
+
+[[product_kind]]
+# bestfriends.org: "Sponsor Rusty" (an animal); exitinternational.net: "Choose the Amount".
+kind = 'donation'
+name = '\b(donations?|donate)\b|\bchoose the amount\b|^sponsor [a-z][\w ]{0,20}$'
+
+[[product_kind]]
+# lifestraw.com/products/donation, exitinternational.net/store/product/donations/
+kind = 'donation'
+link = '/donations?/?$'
+
+[[product_kind]]
+# activeminds.org: "Digital Project Wake Up Film Screening (Campus)".
+kind = 'event'
+name = '\bscreenings?\b'
+
+[[product_kind]]
+# us.ecoflow.com: "Turnkey Installation Service".
+kind = 'service'
+name = '\b(installation|set-?up|repair) services?\b'
+
+[[product_kind]]
+# templatery.carrd.co: "Solar Installer Carrd Template", "Cookie Banner for Carrd";
+# cartlens.co: "Crowdsourced Price Comparison App for Local Stores".
+kind = 'digital'
+name = '\b(templates?|carrd|widgets?|plugins?|presets?|apps?)\b'
+
+[[product_kind]]
+# commoninja.com/widgets/coupon-popup
+kind = 'digital'
+link = '/(widgets?|plugins?|templates?)/'
+
+[[product_kind]]
+# strangematters.coop: "Monthly Print & Digital"; orionmagazine.org: "Subscribe to Orion Magazine".
+kind = 'membership'
+name = '\b(memberships?|subscriptions?|subscribe)\b|^(monthly|annual|yearly|lifetime) '
+
+[[product_kind]]
+# spendscan.app/pricing, supermemory.ai/pricing/, govauctions.app/subscribe: a plan, not a product.
+kind = 'membership'
+link = '/(pricing|plans|subscribe)/?$'
+
+[[product_kind]]
+# withoutsanctuary.com: "Without Sanctuary ... (Signed)"; thriftbooks.com: "A Mother and Son
+# Keepsake Journal"; pmpress.org: "Gift Box! 20 Books for only $100!".
+kind = 'book'
+name = '\b(signed edition|hand[- ]signed|coffee table edition|paperback|hardcover|keepsake journal|interview journal)\b|\(signed\)|\b(\d+|two|three|four|five|ten) [\w-]* ?books\b'
+
+[[product_kind]]
+# impactbooks.store sells books with no product type. Its merch would say so.
+kind = 'book'
+name = '.'
+host = '(^|\.)\w*books\.'
+unless = '\b(tees?|t-?shirts?|shirts?|totes?|bags?|socks?|mugs?|hats?|caps?|keychains?|stickers?|pins?|posters?|prints?|candles?|bookmarks?|hoodies?|sweatshirts?|gift cards?)\b'

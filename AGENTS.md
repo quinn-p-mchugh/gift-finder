@@ -31,6 +31,7 @@ If a change alters what is found, the golden-file test fails. Refresh it only wh
 ## Where things are
 
 - `gift_finder/`: the package, one module per job. `cli.py` runs a crawl; `plan.py` decides what to crawl; `crawler.py` crawls one row; `detect.py` reads a page for gift and support options; `report.py` and `browse_page.py` write `gift_finds.db` and `report.html`.
+- `gift_finder/categories.py`, `rules/categories.toml`, `data/shopify_categories.txt`: the groups under each kind in the **What it is** filter (Shopify's product taxonomy for products, via rules and then a model2vec model).
 - `gift_finder/rules/*.toml`: the platforms, phrases, host lists, and crawl words the detectors use. Prefer a rule change to a code change; CONTRIBUTING.md has a symptom, file, fix table. `config.py` loads them.
 - `gift_finder/static/`: the script and styles copied into `report.html`; `static/vendor/` holds itemsjs and Floating UI, upgraded by hand (see its README).
 - `gift_finder/tidy.py`, `titles.py`, `prices.py`, `rates.py`: clean-up, names, prices and exchange rates, applied when reports are written, so `--report-only` improves old results.

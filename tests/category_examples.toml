@@ -1,0 +1,660 @@
+# Real products from a crawl of saved links (December 2026), with the
+# Shopify categories they belong to. tests/test_categories.py checks that
+# gift-finder files enough of them correctly.
+#
+# title: the product's name as the store wrote it.
+# type: the store's own product type (Shopify stores only), or empty.
+# site: where it came from.
+# expect: acceptable "Top level > Second level" Shopify categories, any one
+#   of which counts as right. Several are listed where Shopify itself files
+#   the thing in more than one place (stickers, water filters).
+
+[[example]]
+title = "Flint Logo Unisex Heavy Cotton Tee"
+type = "T-Shirt"
+site = "flintk12.com"
+expect = ["Apparel & Accessories > Clothing"]
+
+[[example]]
+title = "Flint Logo Sticker"
+type = "Paper products"
+site = "flintk12.com"
+expect = ["Arts & Entertainment > Hobbies & Creative Arts", "Toys & Games > Toys"]
+
+[[example]]
+title = "Flint Canvas Lunch Bag"
+type = "Bags"
+site = "flintk12.com"
+expect = ["Home & Garden > Kitchen & Dining", "Luggage & Bags > Tote Bags"]
+
+[[example]]
+title = "Sunrise Movement Your People Are My People T-Shirt"
+type = ""
+site = "sunrisemovement.org"
+expect = ["Apparel & Accessories > Clothing"]
+
+[[example]]
+title = "ON SALE: Sunrise Logo Tee (OLD LOGO)"
+type = ""
+site = "sunrisemovement.org"
+expect = ["Apparel & Accessories > Clothing"]
+
+[[example]]
+title = "Un Mundo Mejor Es Posible Tote Bag"
+type = ""
+site = "sunrisemovement.org"
+expect = ["Luggage & Bags > Tote Bags", "Luggage & Bags > Shopping Totes"]
+
+[[example]]
+title = "Sunrise Movement Beanie"
+type = ""
+site = "sunrisemovement.org"
+expect = ["Apparel & Accessories > Clothing Accessories"]
+
+[[example]]
+title = "I heart PBS Window Cling"
+type = ""
+site = "pbs.org"
+expect = ["Home & Garden > Decor", "Arts & Entertainment > Hobbies & Creative Arts"]
+
+[[example]]
+title = "PBS Logo Snowflake Scarf"
+type = ""
+site = "pbs.org"
+expect = ["Apparel & Accessories > Clothing Accessories"]
+
+[[example]]
+title = "PBS 1970s Single Color Logo Long Sleeve"
+type = ""
+site = "pbs.org"
+expect = ["Apparel & Accessories > Clothing"]
+
+[[example]]
+title = "PBS Galaxy Logo Garment-Dyed Shirt"
+type = ""
+site = "pbs.org"
+expect = ["Apparel & Accessories > Clothing"]
+
+[[example]]
+title = "PBS Holiday Knit Mug"
+type = ""
+site = "pbs.org"
+expect = ["Home & Garden > Kitchen & Dining"]
+
+[[example]]
+title = "Spicy Santa Sweatshirt"
+type = "Sweatshirt"
+site = "silentbook.club"
+expect = ["Apparel & Accessories > Clothing"]
+
+[[example]]
+title = "Spicy Santa Ornaments (1pc, 3pcs, 5pcs, 10pcs)"
+type = "Home Decor"
+site = "silentbook.club"
+expect = ["Home & Garden > Decor"]
+
+[[example]]
+title = "Old Fashioned SBC Wooden Ornament"
+type = "Home Decor"
+site = "silentbook.club"
+expect = ["Home & Garden > Decor"]
+
+[[example]]
+title = "Spicy Santa Greeting Cards (Pack of 1/10/30/50)"
+type = "Paper products"
+site = "silentbook.club"
+expect = ["Arts & Entertainment > Party & Celebration"]
+
+[[example]]
+title = "THE BLUEST EYE Unisex Tee | Banned Books Collection"
+type = "T-Shirt"
+site = "silentbook.club"
+expect = ["Apparel & Accessories > Clothing"]
+
+[[example]]
+title = "1984 Tote Bag | Banned Books Collection"
+type = "Bags"
+site = "silentbook.club"
+expect = ["Luggage & Bags > Tote Bags", "Luggage & Bags > Shopping Totes"]
+
+[[example]]
+title = "LifeStraw Straw Emergency Pack"
+type = "Straw Filter"
+site = "lifestraw.com"
+expect = ["Sporting Goods > Outdoor Recreation", "Home & Garden > Emergency Preparedness"]
+
+[[example]]
+title = "LifeStraw Go Series Tumbler 24 oz"
+type = "Bottle Filter"
+site = "lifestraw.com"
+expect = ["Sporting Goods > Outdoor Recreation", "Home & Garden > Kitchen & Dining"]
+
+[[example]]
+title = "LifeStraw Peak Series Solo Water Filter"
+type = ""
+site = "lifestraw.com"
+expect = ["Sporting Goods > Outdoor Recreation", "Hardware > Plumbing"]
+
+[[example]]
+title = "LifeStraw Community Replacement Filter"
+type = ""
+site = "lifestraw.com"
+expect = ["Sporting Goods > Outdoor Recreation", "Hardware > Plumbing", "Home & Garden > Kitchen & Dining"]
+
+[[example]]
+title = "Nikita's Gift™ Hybrid Persimmon"
+type = ""
+site = "onegreenworld.com"
+expect = ["Home & Garden > Plants"]
+
+[[example]]
+title = "Redi-Gro Organic Soil Builder (1.5 Cu Ft Bag)"
+type = "Growing & Propagating"
+site = "groworganic.com"
+expect = ["Home & Garden > Lawn & Garden"]
+
+[[example]]
+title = "Azur Star Kohlrabi Seeds (Organic)"
+type = "Vegetable Seeds"
+site = "groworganic.com"
+expect = ["Home & Garden > Plants"]
+
+[[example]]
+title = "Naked Bear Pumpkin Seeds"
+type = "Vegetable Seeds"
+site = "groworganic.com"
+expect = ["Home & Garden > Plants"]
+
+[[example]]
+title = "Metal Watering Can - Green (1.25 Liter)"
+type = "Watering Supplies"
+site = "groworganic.com"
+expect = ["Home & Garden > Lawn & Garden"]
+
+[[example]]
+title = "Felco Harvest Snip 322"
+type = "Pruner"
+site = "raintreenursery.com"
+expect = ["Home & Garden > Lawn & Garden", "Hardware > Tools"]
+
+[[example]]
+title = "Steel-Handle Digging Fork, All-Steel Welded, American-Made Garden Fork"
+type = "Garden Fork"
+site = "raintreenursery.com"
+expect = ["Home & Garden > Lawn & Garden", "Hardware > Tools"]
+
+[[example]]
+title = "Little Lime Punch® Hydrangea"
+type = "Ornamentals"
+site = "raintreenursery.com"
+expect = ["Home & Garden > Plants"]
+
+[[example]]
+title = "Merlot Grape"
+type = "Vines"
+site = "raintreenursery.com"
+expect = ["Home & Garden > Plants"]
+
+[[example]]
+title = "EyeArmor+ Tactical Smoke Shooting Safety Sunglasses"
+type = ""
+site = "nocry.com"
+expect = [
+    "Business & Industrial > Work Safety Protective Gear",
+    "Apparel & Accessories > Clothing Accessories",
+    "Sporting Goods > Outdoor Recreation",
+]
+
+[[example]]
+title = "UltraShield Pro Tinted Anti-Fog Safety Goggles"
+type = ""
+site = "nocry.com"
+expect = ["Business & Industrial > Work Safety Protective Gear"]
+
+[[example]]
+title = "SideArmor Shield Safety Glasses"
+type = ""
+site = "nocry.com"
+expect = ["Business & Industrial > Work Safety Protective Gear"]
+
+[[example]]
+title = "CutGuard Ultra-Elastic Cut Resistant Gloves"
+type = ""
+site = "nocry.com"
+expect = ["Business & Industrial > Work Safety Protective Gear", "Home & Garden > Kitchen & Dining"]
+
+[[example]]
+title = "Akkuhalter PowerMore 250 – VELLO VIA+"
+type = "Bosch Folding Bike"
+site = "vello.bike"
+expect = ["Sporting Goods > Outdoor Recreation", "Vehicles & Parts > Vehicle Parts & Accessories"]
+
+[[example]]
+title = "VIA+ Urban"
+type = "Bosch Folding Bike"
+site = "vello.bike"
+expect = ["Sporting Goods > Outdoor Recreation", "Vehicles & Parts > Vehicles"]
+
+[[example]]
+title = "Basil Cento MIK Fahrradkorb"
+type = "Accessoires"
+site = "vello.bike"
+expect = ["Sporting Goods > Outdoor Recreation", "Vehicles & Parts > Vehicle Parts & Accessories"]
+
+[[example]]
+title = "Domestic Terrorist Crewneck"
+type = "CREWNECK"
+site = "donteatthehomies.com"
+expect = ["Apparel & Accessories > Clothing"]
+
+[[example]]
+title = "Bon Appétit Hoodie"
+type = ""
+site = "donteatthehomies.com"
+expect = ["Apparel & Accessories > Clothing"]
+
+[[example]]
+title = "RESPECT THE LOCALS TEE SHIRT"
+type = "T-SHIRT"
+site = "donteatthehomies.com"
+expect = ["Apparel & Accessories > Clothing"]
+
+[[example]]
+title = "Adventure Keychain"
+type = ""
+site = "donteatthehomies.com"
+expect = ["Apparel & Accessories > Handbag & Wallet Accessories"]
+
+[[example]]
+title = "LICENSE PLATE FRAME"
+type = "ACCESSORIES"
+site = "donteatthehomies.com"
+expect = ["Vehicles & Parts > Vehicle Parts & Accessories"]
+
+[[example]]
+title = "The Drink Stirrer Set"
+type = "Drink Stirrers"
+site = "pokerpower.com"
+expect = ["Home & Garden > Kitchen & Dining", "Arts & Entertainment > Party & Celebration"]
+
+[[example]]
+title = "Chill Tips Trio – All 3 Designs"
+type = "Press-On Nails"
+site = "pokerpower.com"
+expect = ["Health & Beauty > Personal Care"]
+
+[[example]]
+title = "The Raise Hat"
+type = "Baseball Cap"
+site = "pokerpower.com"
+expect = ["Apparel & Accessories > Clothing Accessories"]
+
+[[example]]
+title = "Tilt Check Stress Toy"
+type = "Stress Toy"
+site = "pokerpower.com"
+expect = ["Toys & Games > Toys", "Health & Beauty > Health Care"]
+
+[[example]]
+title = "Sweet Victory Candle"
+type = "Candle"
+site = "pokerpower.com"
+expect = ["Home & Garden > Decor"]
+
+[[example]]
+title = "Queen of Hearts Bookmark"
+type = "Bookmark"
+site = "pokerpower.com"
+expect = ["Office Supplies > Book Accessories"]
+
+[[example]]
+title = "Pocket Aces Cardholder Wallet"
+type = "Cardholder Wallet"
+site = "pokerpower.com"
+expect = ["Apparel & Accessories > Handbags, Wallets & Cases"]
+
+[[example]]
+title = "The Poker Face Makeup Bag"
+type = "Makeup Case"
+site = "pokerpower.com"
+expect = ["Luggage & Bags > Cosmetic & Toiletry Bags", "Health & Beauty > Personal Care"]
+
+[[example]]
+title = "Napa cabbage"
+type = ""
+site = "westcottveg.com"
+expect = ["Food, Beverages & Tobacco > Food Items"]
+
+[[example]]
+title = "Lettuce mix (5-oz bag)"
+type = ""
+site = "westcottveg.com"
+expect = ["Food, Beverages & Tobacco > Food Items"]
+
+[[example]]
+title = "Butternut squash"
+type = ""
+site = "westcottveg.com"
+expect = ["Food, Beverages & Tobacco > Food Items"]
+
+[[example]]
+title = "Delicata squash"
+type = ""
+site = "westcottveg.com"
+expect = ["Food, Beverages & Tobacco > Food Items"]
+
+[[example]]
+title = "Bell of Hope Pin"
+type = "Pins"
+site = "mhanational.org"
+expect = ["Apparel & Accessories > Jewelry", "Apparel & Accessories > Clothing Accessories"]
+
+[[example]]
+title = "'You Are Not Alone' Stickers (Pack of 25)"
+type = ""
+site = "activeminds.org"
+expect = ["Arts & Entertainment > Hobbies & Creative Arts", "Toys & Games > Toys"]
+
+[[example]]
+title = "Healing is Not a Linear Process Hooded Sweatshirt"
+type = ""
+site = "activeminds.org"
+expect = ["Apparel & Accessories > Clothing"]
+
+[[example]]
+title = "Diner Mug"
+type = ""
+site = "activeminds.org"
+expect = ["Home & Garden > Kitchen & Dining"]
+
+[[example]]
+title = "Table Runner"
+type = ""
+site = "activeminds.org"
+expect = ["Home & Garden > Linens & Bedding", "Home & Garden > Kitchen & Dining", "Home & Garden > Decor"]
+
+[[example]]
+title = "GRID Bench"
+type = "Sitzbank"
+site = "roominabox.com"
+expect = ["Furniture > Benches"]
+
+[[example]]
+title = "GRID Table"
+type = "Tisch"
+site = "roominabox.com"
+expect = ["Furniture > Tables"]
+
+[[example]]
+title = "GRID Bed"
+type = "Bett"
+site = "roominabox.com"
+expect = ["Furniture > Beds & Accessories"]
+
+[[example]]
+title = "Organic Cotton Fitted Sheet"
+type = "Bettwäsche"
+site = "roominabox.com"
+expect = ["Home & Garden > Linens & Bedding"]
+
+[[example]]
+title = "Mattress Cover"
+type = "Matratze"
+site = "roominabox.com"
+expect = ["Home & Garden > Linens & Bedding", "Furniture > Beds & Accessories"]
+
+[[example]]
+title = "Christmas Tree"
+type = "Weihnachtsbaum"
+site = "roominabox.com"
+expect = ["Home & Garden > Decor"]
+
+[[example]]
+title = "CR123A 3V Lithium Battery - 20 Pack, Mixed Brands"
+type = "Batteries/Heavy Products"
+site = "batteryhookup.com"
+expect = ["Electronics > Electronics Accessories"]
+
+[[example]]
+title = "300W Mini Heat Gun 110V for Heat Shrink Tubing & PVC Pack Wrap - New"
+type = "Accessories"
+site = "batteryhookup.com"
+expect = ["Hardware > Tools"]
+
+[[example]]
+title = "Blue Candle Cactus"
+type = ""
+site = "greenlyplantco.com"
+expect = ["Home & Garden > Plants"]
+
+[[example]]
+title = "Moisture Meter"
+type = "Plant Care"
+site = "greenlyplantco.com"
+expect = ["Home & Garden > Lawn & Garden", "Hardware > Tools"]
+
+[[example]]
+title = "Clear Nursery Pots"
+type = "Pots & Planters"
+site = "greenlyplantco.com"
+expect = ["Home & Garden > Lawn & Garden", "Home & Garden > Decor"]
+
+[[example]]
+title = "Crystal Candle 12oz"
+type = "Candles"
+site = "greenlyplantco.com"
+expect = ["Home & Garden > Decor"]
+
+[[example]]
+title = "Philly Spread"
+type = "Retail"
+site = "eatlikeabandit.com"
+expect = ["Food, Beverages & Tobacco > Food Items"]
+
+[[example]]
+title = "Barn Cat Wedges"
+type = "Retail"
+site = "eatlikeabandit.com"
+expect = ["Food, Beverages & Tobacco > Food Items"]
+
+[[example]]
+title = "Large Tote"
+type = ""
+site = "emergencemagazine.org"
+expect = ["Luggage & Bags > Tote Bags", "Luggage & Bags > Shopping Totes"]
+
+[[example]]
+title = "Living with the Unknown: Soundtrack (180g Vinyl LP)"
+type = ""
+site = "emergencemagazine.org"
+expect = ["Media > Music & Sound Recordings"]
+
+[[example]]
+title = "Two Blade Standard Scythe Set"
+type = "Scythe"
+site = "permaculture.co.uk"
+expect = ["Home & Garden > Lawn & Garden", "Hardware > Tools"]
+
+[[example]]
+title = "Attention Rebellion - Tote bag - Black / Lemon"
+type = ""
+site = "smartphonefreechildhood.org"
+expect = ["Luggage & Bags > Tote Bags", "Luggage & Bags > Shopping Totes"]
+
+[[example]]
+title = "Save Democracy Bumper Sticker"
+type = "Accessories"
+site = "redwine.blue"
+expect = [
+    "Vehicles & Parts > Vehicle Parts & Accessories",
+    "Arts & Entertainment > Hobbies & Creative Arts",
+    "Toys & Games > Toys",
+]
+
+[[example]]
+title = "Protect Trans Kids Kiss-Cut Sticker"
+type = ""
+site = "redwine.blue"
+expect = ["Arts & Entertainment > Hobbies & Creative Arts", "Toys & Games > Toys"]
+
+[[example]]
+title = "I Talk to My Friends About Voting T-Shirt"
+type = "Apparel"
+site = "redwine.blue"
+expect = ["Apparel & Accessories > Clothing"]
+
+[[example]]
+title = "Gender Subversion Poster"
+type = "Posters"
+site = "crimethinc.com"
+expect = ["Home & Garden > Decor"]
+
+[[example]]
+title = "Catharsis \u2014 Hope Against Hope CD"
+type = "CDs"
+site = "crimethinc.com"
+expect = ["Media > Music & Sound Recordings"]
+
+[[example]]
+title = "Bookworm Socks - Large"
+type = ""
+site = "thriftbooks.com"
+expect = ["Apparel & Accessories > Clothing"]
+
+[[example]]
+title = "Just One More Chapter Keychain"
+type = ""
+site = "thriftbooks.com"
+expect = ["Apparel & Accessories > Handbag & Wallet Accessories"]
+
+[[example]]
+title = "Caffeine Mug"
+type = ""
+site = "thriftbooks.com"
+expect = ["Home & Garden > Kitchen & Dining"]
+
+[[example]]
+title = "Camp Snap 2 Digital Camera"
+type = "Accessories"
+site = "setlist.fm"
+expect = ["Cameras & Optics > Cameras"]
+
+[[example]]
+title = "JisuLife Life 7 3-in-1 Handheld Fan"
+type = ""
+site = "setlist.fm"
+expect = ["Home & Garden > Household Appliances", "Electronics > Electronics Accessories"]
+
+[[example]]
+title = "Nalgene Narrow Mouth 16 oz Sustain Water Bottle"
+type = "Concert Essentials"
+site = "setlist.fm"
+expect = ["Home & Garden > Kitchen & Dining", "Sporting Goods > Outdoor Recreation"]
+
+[[example]]
+title = "Bask SPF 30 Lotion Sunscreen Travel Size"
+type = "Concert Essentials"
+site = "setlist.fm"
+expect = ["Health & Beauty > Personal Care"]
+
+[[example]]
+title = "MightyGood Antibacterial Wipes"
+type = "Concert Essentials"
+site = "setlist.fm"
+expect = ["Health & Beauty > Personal Care", "Health & Beauty > Health Care", "Home & Garden > Household Supplies"]
+
+[[example]]
+title = "Where the Wild Moms Are Ribbed Knit Beanie"
+type = "Hats"
+site = "mothership-collective.com"
+expect = ["Apparel & Accessories > Clothing Accessories"]
+
+[[example]]
+title = "Where the Wild Moms Are Toddler Long Sleeve Tee"
+type = "Kids clothes"
+site = "mothership-collective.com"
+expect = ["Apparel & Accessories > Clothing"]
+
+[[example]]
+title = "Documenso Baby Bodysuit"
+type = "Kids clothes"
+site = "documenso.com"
+expect = ["Apparel & Accessories > Clothing", "Baby & Toddler > Baby Gift Sets"]
+
+[[example]]
+title = "Amaranth Granola"
+type = ""
+site = "iflmarket.square.site"
+expect = ["Food, Beverages & Tobacco > Food Items"]
+
+[[example]]
+title = "Pure Hot Chocolate"
+type = "Chocolate"
+site = "iflmarket.square.site"
+expect = ["Food, Beverages & Tobacco > Beverages", "Food, Beverages & Tobacco > Food Items"]
+
+[[example]]
+title = "Chile-Lime Crickets with Pumpkin Seeds"
+type = "Snacks"
+site = "iflmarket.square.site"
+expect = ["Food, Beverages & Tobacco > Food Items"]
+
+[[example]]
+title = "Birch Syrup, Late Run"
+type = "Syrup, Jam, Jelly, and Honey"
+site = "iflmarket.square.site"
+expect = ["Food, Beverages & Tobacco > Food Items"]
+
+[[example]]
+title = "Cacao Nibs"
+type = "Cacao"
+site = "iflmarket.square.site"
+expect = ["Food, Beverages & Tobacco > Food Items", "Food, Beverages & Tobacco > Beverages"]
+
+[[example]]
+title = "We Rise Above The Streets Shoes"
+type = ""
+site = "streetsrecoveryoutreach.org"
+expect = ["Apparel & Accessories > Shoes"]
+
+[[example]]
+title = "Sanctuary Bandana"
+type = "Merch - BF Logo"
+site = "bestfriends.org"
+expect = ["Apparel & Accessories > Clothing Accessories"]
+
+[[example]]
+title = "Holiday Truck Dog Toy"
+type = "Merch - BF Logo"
+site = "bestfriends.org"
+expect = ["Animals & Pet Supplies > Pet Supplies"]
+
+[[example]]
+title = "Peanuts® x Best Friends Holiday Milk Glass Mug"
+type = "Merch - BF Logo"
+site = "bestfriends.org"
+expect = ["Home & Garden > Kitchen & Dining"]
+
+[[example]]
+title = "Adventure Foldable Waterproof Backpack"
+type = "Merch - BF Logo"
+site = "bestfriends.org"
+expect = ["Luggage & Bags > Backpacks"]
+
+[[example]]
+title = "Green Sanctuary Pottery Mug"
+type = "Merch - BF Logo"
+site = "bestfriends.org"
+expect = ["Home & Garden > Kitchen & Dining"]
+
+[[example]]
+title = "Peanuts® x Best Friends Pin Set"
+type = "Merch - BF Logo"
+site = "bestfriends.org"
+expect = ["Apparel & Accessories > Jewelry", "Apparel & Accessories > Clothing Accessories"]
+
+[[example]]
+title = "Powerful Yet Simple: DELTA Pro 3 | EcoFlow"
+type = ""
+site = "us.ecoflow.com"
+expect = ["Electronics > Electronics Accessories", "Hardware > Power & Electrical Supplies"]
