@@ -16,7 +16,11 @@ skip_link_text = '\b(careers?|jobs?|hiring|our team|join (our|the) team|open pos
 skip_href = '^(mailto:|tel:|sms:|javascript:)|wp-login|/log-?in\b|/sign-?in\b|/sign_in|/sign-?up\b|/sign_up|/my-?account|/account\b|/register/?$|/cart\b|/checkout\b|/manage/optin|/(tag|tags|category|categories)/'
 
 # Dated archives and news listings: followed only for pay or support words in the link text.
-article_path = '/(19|20)\d{2}/\d{1,2}/|/(blog|news|posts?|articles?|stories|press|updates|tips-[\w-]+)/'
+article_path = '/(19|20)\d{2}/\d{1,2}/|^/(19|20)\d{2}/[a-z]|/(blog|news|posts?|p|articles?|stories|press|updates|tips-[\w-]+)/'
+
+# Gift guides and lists of picks: they name other people's products, so they
+# are followed last, and only the site's own offers found on them count.
+guide_pages = 'gift[-_ ]?(guides?|ideas?|lists?)|gifts?-(for|under)-|-to-gift\b|holiday-guide|/lists?/'
 
 # Paths tried on a site even when no link points to them.
 probe_paths = [
@@ -52,7 +56,19 @@ max_per_kind = 25
 # (a Substack footer's "Terms of Use", a referral link to beehiiv's home
 # page) are not ways to support anyone. Matched against the link's path; a
 # link on a creator's own subdomain (ana.substack.com) always counts.
-platform_site_pages = '^/?$|^/(tos|terms|privacy|ccpa|legal|cookies?|signup|sign-?up|login|log-?in|get-started|pricing|features|about|blog|podcasts|startups|careers|jobs|help|support|download|app/app-store-redirect)(/|$|[?#])'
+platform_site_pages = '^/?$|^/(pages/|legal/)?(tos|terms|privacy|ccpa|legal|cookies?|signup|sign-?up|login|log-?in|get-started|pricing|features|about|blog|podcasts|startups|careers|jobs|help|support|download|app/app-store-redirect)(/|$|[?#])'
+
+# Subdomains of a platform that hold its own pages (privacy.patreon.com,
+# help.gumroad.com), not anyone's page on it.
+platform_service_hosts = '^(privacy|help|support|docs|legal|status|blog|community|developers|about|careers)\.'
+
+# Help, documentation and legal pages: words there describe how a product
+# works ("redeem a gift card", "paid subscription plans"), not an offer.
+# Matched against host and path ("help.x.com/...", "x.com/terms").
+info_pages = '^(help|docs|support|developers|status)\.[^/]+/|/(help|docs|documentation|faq|faqs|terms|terms-and-conditions|terms-of-(service|use)|tos|legal|privacy|privacy-policy|polic(y|ies)|cookie-policy|official-rules|contest-rules|support/articles|knowledge-?base|kb|hc/[a-z-]+/articles)(/|$|\.)'
+
+# Pages whose prices are gift amounts or plan prices, not items for sale.
+not_listing_pages = '/(donat\w*|give|giving|ways-to-give|support-us|pricing|plans?|membership\w*|join|sponsor\w*|become-a-\w+)(/|$|\.)'
 
 # Words just before a price that make it a discount, not a price
 # ("Save up to $2,000", "$10 off").

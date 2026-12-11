@@ -129,7 +129,7 @@ The data types, in `models.py` unless noted:
 | `Site` | One row to crawl: key, start page, its bookmarks, and `source` (`web`, `page`, `item`, `youtube`, `youtube-video`, `github`, `model3d`, `designer`, `wikipedia`) | `plan.py` | `crawler.py` |
 | `CrawlPlan` (`plan.py`) | Rows to crawl, rows known without crawling, and counts of skipped links | `plan.build_plan` | `cli.py` |
 | `PageResult` | One loaded page: final address, status, text, links, HTML, error | `browser.py` | `crawler.py`, `detect.py` |
-| `Signal` | One find: kind, label, page, link, price, snippet, giftable, how found | `detect.py` | `crawler.py`, `report.py` |
+| `Signal` | One find: kind, label, page, link, price, snippet, giftable, how found, page title | `detect.py` | `crawler.py`, `report.py` |
 | `SiteResult` | A finished row: status, pages visited, finds, note | `crawler.py` | `storage.py`, `report.py` |
 | `RunMemory` (`memory.py`) | What the run already did: pages read, short links resolved, stores checked, sites found dead | `cli.py` | `crawler.py` |
 | `CrawlShared` (`crawler.py`) | What every row shares: browser session, robots.txt cache, settings, memory | `crawler.crawl_site` | `SiteCrawler` |

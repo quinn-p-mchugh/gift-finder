@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Iterable, Sequence
+from dataclasses import replace
 from datetime import date
 from html import unescape
 from urllib.parse import unquote, urlparse
@@ -19,6 +20,7 @@ from .config import (
     DESIGNER_PATH_PATTERNS,
     DISCOUNT_AFTER,
     DISCOUNT_BEFORE,
+    INFO_PAGES,
     KIND_BOOK,
     KIND_COURSE,
     KIND_DIGITAL,
@@ -35,8 +37,10 @@ from .config import (
     MAX_PER_LABEL,
     MAX_PRICES,
     MODEL3D_HOSTS,
+    NOT_LISTING_PAGES,
     ONE_PER_ROW_LABELS,
     PHRASE_RULES,
+    PLATFORM_SERVICE_HOSTS,
     PLATFORM_SITE_PAGES,
     PLATFORMS,
     PRICE_PATTERN,
@@ -189,8 +193,8 @@ def signals_from_links(page_url: str, links: Iterable[tuple], own_host: str) -> 
     return found
 
 
-CITATION_PATHS = re.compile(r"^/(p|note|notes|post|posts|comments|status|article)/", re.IGNORECASE)
-"""Paths of posts and articles on blogging platforms: a link to one cites it, it is not a way to pay."""
+CITATION_PATHS = re.compile(r"^/(p|note|notes|post|posts|comments|status|article|profile)/", re.IGNORECASE)
+"""Paths of posts, articles and reader profiles on blogging platforms: a link to one is not a way to pay."""
 CITATION_HOSTS = (
     "substack.com",
     "medium.com",
@@ -204,6 +208,8 @@ CITATION_HOSTS = (
 """Platforms where a link to a single post is a citation, not support for the author."""
 SUPPORT_ANCHOR = re.compile(r"subscribe|support|join|member|donate|tip|sponsor|patron|back (me|us)", re.IGNORECASE)
 """Link texts that make a link to a post a support link after all ("Subscribe", "Become a member")."""
+PROFILE_ANCHOR = re.compile(r"\bprofile\b", re.IGNORECASE)
+"""Link texts of links to a reader's profile, shown beside comments and likes."""
 
 
 def is_citation(url: str, anchor: str) -> bool:
@@ -223,14 +229,17 @@ def is_citation(url: str, anchor: str) -> bool:
     if not host_matches(host_of(url), CITATION_HOSTS) or SUPPORT_ANCHOR.search(anchor or ""):
         return False
     path = "/" + url.split("://", 1)[-1].split("/", 1)[-1] if "/" in url.split("://", 1)[-1] else "/"
+    if path.startswith("/@") and PROFILE_ANCHOR.search(anchor or ""):
+        return True  # "View Ana's profile" beside a comment
     return bool(CITATION_PATHS.match(path)) or (path.startswith("/@") and "/p-" in path)
 
 
 def is_platform_site_page(url: str, platform: Platform) -> bool:
     """Tell whether a link goes to the platform's own pages rather than someone's page on it.
 
-    Substack's footer links ("Terms of Use", "Start your Substack") and
-    referral links to a platform's home page support no one. A link on a
+    Substack's footer links ("Terms of Use", "Start your Substack"),
+    referral links to a platform's home page, and pages on its own
+    subdomains (``privacy.patreon.com``) support no one. A link on a
     creator's subdomain (``ana.substack.com/``) or a path rule such as
     ``github.com/sponsors`` is always someone's page.
 
@@ -244,6 +253,8 @@ def is_platform_site_page(url: str, platform: Platform) -> bool:
     if "/" in platform.match:
         return False
     host = host_of(url)
+    if host.endswith(f".{platform.match}") and PLATFORM_SERVICE_HOSTS.match(host):
+        return True  # privacy.patreon.com, help.gumroad.com
     if host not in (platform.match, f"www.{platform.match}"):
         return False
     return bool(PLATFORM_SITE_PAGES.search(urlparse(url).path or "/"))
@@ -1119,7 +1130,7 @@ def analyse_page(page_url: str, text: str, links: Iterable[tuple], html: str, ow
         own_host: Host of the site being crawled.
 
     Returns:
-        De-duplicated signals.
+        De-duplicated signals, each with the page's title.
     """
     links = list(links)
     meta = extract_meta(html)
@@ -1136,7 +1147,8 @@ def analyse_page(page_url: str, text: str, links: Iterable[tuple], html: str, ow
     store = detect_store(page_url, html)
     if store:
         signals.append(store)
-    return cap_per_label(dedupe(signals))
+    title = page_title(html)
+    return [replace(s, page_title=title) for s in cap_per_label(dedupe(signals))]
 
 
 MIN_MAIN_TEXT = 100
@@ -1178,7 +1190,8 @@ def items_for_sale(page_url: str, text: str, links: Iterable[tuple], html: str) 
 
     Small makers often sell from a plain page ("Blue Tumblers, set of 2,
     $25.00"). Three or more different prices together with shop words count
-    as a listing; article pages (dated or marked as articles) do not.
+    as a listing; article pages (dated or marked as articles), donation and
+    pricing pages, and help pages do not.
 
     Args:
         page_url: Page address.
@@ -1189,6 +1202,8 @@ def items_for_sale(page_url: str, text: str, links: Iterable[tuple], html: str) 
     Returns:
         One "Items for sale" signal with the price range, or nothing.
     """
+    if not is_listing_page(page_url):
+        return []
     amounts = []
     for match in PRICE_PATTERN.finditer(text or ""):
         number = re.search(r"\d[\d,]*(?:\.\d+)?", match.group(0))
@@ -1212,6 +1227,57 @@ def items_for_sale(page_url: str, text: str, links: Iterable[tuple], html: str) 
             method="phrase",
         )
     ]
+
+
+def is_info_page(url: str) -> bool:
+    """Tell whether a page is help, documentation or legal text.
+
+    Args:
+        url: Page address.
+
+    Returns:
+        True for pages such as ``help.x.com/...`` or ``x.com/terms``.
+    """
+    parsed = urlparse(url)
+    return bool(INFO_PAGES.search(f"{parsed.hostname or ''}{parsed.path or '/'}"))
+
+
+def is_listing_page(url: str) -> bool:
+    """Tell whether prices on a page can be things for sale.
+
+    Prices on a donation form are gift amounts, on a pricing page plan
+    prices, and in help pages examples; all are reported in other ways.
+
+    Args:
+        url: Page address.
+
+    Returns:
+        False for donation, pricing, membership and help pages.
+    """
+    return not NOT_LISTING_PAGES.search(urlparse(url).path or "/") and not is_info_page(url)
+
+
+TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
+"""The document's ``<title>`` element."""
+PAGE_TITLE_LIMIT = 120
+"""Longest page title kept."""
+
+
+def page_title(html: str) -> str:
+    """Read a page's title: its Open Graph title, else its ``<title>``.
+
+    Args:
+        html: Page HTML.
+
+    Returns:
+        The title, unescaped and trimmed, or an empty string.
+    """
+    meta = extract_meta(html)
+    title = meta.get("og:title", "")
+    if not title:
+        match = TITLE_RE.search(html or "")
+        title = match.group(1) if match else ""
+    return squash(unescape(title))[:PAGE_TITLE_LIMIT]
 
 
 MONETIZATION_RE = re.compile(

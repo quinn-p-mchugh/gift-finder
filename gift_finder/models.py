@@ -55,6 +55,8 @@ class Signal:
         giftable: True when the evidence itself says it can be given.
         method: How it was found: ``link``, ``phrase``, ``jsonld``,
             ``meta``, ``shopify``, ``funding``, ``youtube``, ``bookmark``.
+        page_title: Title of the page where it was found; empty in results
+            saved by older versions.
     """
 
     kind: str
@@ -65,6 +67,7 @@ class Signal:
     snippet: str = ""
     giftable: bool = False
     method: str = ""
+    page_title: str = ""
 
     def dedupe_key(self) -> tuple:
         """Return the tuple used to drop repeated evidence.

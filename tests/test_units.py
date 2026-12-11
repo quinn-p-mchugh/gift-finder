@@ -363,8 +363,8 @@ def test_database_rows(tmp_path: Path):
     }
     paths = write_reports(tmp_path, {"g.org": gift, "m.org": member}, sites)
     finds = read_rows(paths["database"], "finds")
-    assert {f["title"] for f in finds} == {"Gift card", "Membership"}
-    card = next(f for f in finds if f["title"] == "Gift card")
+    assert {f["title"] for f in finds} == {"Gift card: g.org", "Membership: m.org"}  # a bare label names its site
+    card = next(f for f in finds if f["title"] == "Gift card: g.org")
     assert (card["giftable"], card["physical"], card["price_band"], card["folder"], card["saved"]) == (
         "yes",
         "no",

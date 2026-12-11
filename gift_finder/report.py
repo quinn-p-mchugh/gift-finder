@@ -284,7 +284,7 @@ def _find_row(signal: Signal, site: Site, rates: Rates, currency: str) -> dict[s
     marks = site.bookmarks
     group = group_of(site)
     return {
-        "title": display_title(signal),
+        "title": display_title(signal, site_name(group)),
         "label": signal.label,
         "kind": signal.kind,
         "giftable": _yes(signal.giftable),

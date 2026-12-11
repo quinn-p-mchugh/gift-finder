@@ -280,6 +280,14 @@ MAX_PER_KIND: int = _CRAWL["max_per_kind"]
 """Most findings of one kind per row."""
 PLATFORM_SITE_PAGES: Pattern[str] = compile_rule(_CRAWL["platform_site_pages"])
 """Paths of a platform's own pages (terms, sign-up, home), which support no one."""
+PLATFORM_SERVICE_HOSTS: Pattern[str] = compile_rule(_CRAWL["platform_service_hosts"])
+"""Subdomains of a platform that hold its own pages (``privacy.patreon.com``)."""
+INFO_PAGES: Pattern[str] = compile_rule(_CRAWL["info_pages"])
+"""Help, documentation and legal pages, matched against ``host/path``."""
+NOT_LISTING_PAGES: Pattern[str] = compile_rule(_CRAWL["not_listing_pages"])
+"""Donation, pricing and membership pages, whose prices are not items for sale."""
+GUIDE_PAGES: Pattern[str] = compile_rule(_CRAWL["guide_pages"])
+"""Gift guides and lists of picks, which name other people's products."""
 DISCOUNT_BEFORE: Pattern[str] = compile_rule(_CRAWL["discount_before"])
 """Words just before a price that make it a discount ("Save up to")."""
 DISCOUNT_AFTER: Pattern[str] = compile_rule(_CRAWL["discount_after"])

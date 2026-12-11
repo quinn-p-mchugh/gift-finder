@@ -27,6 +27,7 @@ from .config import (
     ARTICLE_PATH_PATTERN,
     FOLLOW_PATTERN,
     FOLLOW_WEAK_PATTERN,
+    GUIDE_PAGES,
     KIND_COURSE,
     KIND_DIGITAL,
     KIND_DONATION,
@@ -251,22 +252,33 @@ def follow_priority(url: str, anchor: str) -> int | None:
     Returns:
         0 for gift words, 1 for pay/support words in the text, 2 for them in
         the path or for buy/attend words in the text, 3 for buy/attend words
-        in the path, or None when the link is not worth following. Files,
-        feeds, logins and dated articles are not followed unless the link
-        text itself names a way to pay or support.
+        in the path or for gift guides, or None when the link is not worth
+        following. Files, feeds, logins and articles are not followed unless
+        the link text itself names a way to pay or support; an article
+        titled with "gift" or "giving" is not ("Gift giving revisited").
     """
     path = urlparse(url).path or "/"
     if SKIP_PATH_PATTERN.search(path) or SKIP_HREF_PATTERN.search(url) or SKIP_ANCHOR_PATTERN.search(anchor or ""):
         return None
     path_words = re.sub(r"[-_/.]", " ", unquote(path))
     anchor = anchor or ""
+    if ARTICLE_PATH_PATTERN.search(path):
+        return 1 if OFFER_ANCHOR.search(anchor) or FOLLOW_PATTERN.search(GIFT_WORDS.sub(" ", anchor)) else None
+    if GUIDE_PAGES.search(path):
+        return 3  # other people's products: read last
     if re.search(r"\bgift", f"{anchor} {path_words}", re.IGNORECASE):
         return 0
     if FOLLOW_PATTERN.search(anchor):
         return 1
-    if ARTICLE_PATH_PATTERN.search(path):
-        return None
     return _weaker_priority(anchor, path_words)
+
+
+GIFT_WORDS = re.compile(r"\bgift\w*|\bgiv(e|es|ing)\b", re.IGNORECASE)
+"""Gift and giving words, which in an article's title are its topic, not an offer."""
+OFFER_ANCHOR = re.compile(
+    r"\bgift[ -]?(cards?|certificates?|vouchers?|memberships?|subscriptions?|shop)\b|\bways to give\b", re.IGNORECASE
+)
+"""Gift words that name an offer even in an article's link."""
 
 
 def _weaker_priority(anchor: str, path_words: str) -> int | None:
