@@ -7,7 +7,10 @@ All notable changes, newest first. The format follows [Keep a Changelog](https:/
 ### Changed
 
 - The **What it is** filter opens into groups. Products are sorted into [Shopify's Standard Product Taxonomy](https://github.com/Shopify/product-taxonomy) (rules in `gift_finder/rules/categories.toml` first, then the model2vec `minishlab/potion-base-8M` embedding model), and other kinds into groups such as "Political campaigns" or "Creator memberships". `gift_finds.db` gains `category` and `shopify_category`. A monthly workflow opens a pull request when Shopify releases a new taxonomy.
-
+- From a review of 1,200 real results: card titles that only named a kind ("Shopify store", "Items for sale", "Donate", "App Store") now say whose offer it is, from the page's title, the creator in the link (`patreon.com/projectoutfox` gives "Projectoutfox"), the app name in the address, or the site's name. Finds keep their page's title (new `page_title` field; empty in older results). Matched words that stop mid-phrase are finished ("Give the gift of Lights on the Lake").
+- Narrower rules from the same review: "Commissions" no longer matches government bodies ("Labor Commission") or affiliate offers; "Paid subscription" no longer matches "founding member"; "guided tour" in body text and "eGift card" in contest rules and feature lists no longer count. Words on help, documentation and legal pages, and "Items for sale" on donation and pricing pages, are left out. On the review run this took 3,639 finds to 3,296.
+- On gift guides only the site's own offers count; other sellers' listings go (pleasurepie.org's guides had 32 Etsy listings by others). Links Substack adds to recommended writers and commenters' profiles go, and links to one item in several languages are one find.
+- Articles are not followed for gift words in their titles ("Gift giving revisited"), Substack posts (`/p/`) and year-only archives (`/2005/...`) count as articles, and gift guides are read last, so the page budget goes to shops and support pages.
 - `report.html` is redesigned for browsing. Finds are grouped by site (or listed together with **All finds**), with clearer cards, removable chips for the filters in use, filters kept in the page address (Back undoes one), plain-language filter names, less-used filters under **More filters**, a "How to use this page" guide, and dark mode that follows the system setting.
 - Each filter has an **i** button that opens an explanation of the filter and each of its options in plain words, next to the filter (a native popover, placed with Floating UI), not in a dialog that would cover the options.
 - Finds have specific titles: the product or event name, the link's text, or the words that matched ("Buy the book"), instead of the rule that found them ("Book").
@@ -43,6 +46,9 @@ All notable changes, newest first. The format follows [Keep a Changelog](https:/
 
 ### Fixed
 
+- "Items for sale" finds lost their price range when reports were written; all 298 in the review run showed "No price listed".
+- Links to a platform's own subdomains and policy pages (`privacy.patreon.com`, `calendly.com/pages/privacy`) are no longer finds.
+- HTML entities in product names are decoded ("Stickers & Bookmark", not "Stickers &amp; Bookmark").
 - Snippets no longer start or end mid-word.
 - Writing the report no longer crashes with `IndexError` when a snippet is one long word, such as a link's address.
 - The README said results are ranked. They are not: finds are browsed with filters.

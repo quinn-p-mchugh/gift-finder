@@ -140,6 +140,11 @@ draws a new random order each time you press it.
 - `report.html`: open it in any web browser. No install, works offline.
   - Finds are grouped under the site or creator they belong to; **All
     finds** lists them together.
+  - Each find's title says what it is and whose it is: the product or
+    event name, the link's text, or the words that matched. A title that
+    only names a kind ("Shopify store", "Donate") adds the page's title,
+    the creator named in the link, or the site's name ("Patreon:
+    Projectoutfox").
   - Filters: what it is, price, whether it is sold as a gift, physical or
     not, your folder, site, and (under **More filters**) platform, how it
     was found and where. Each has an **i** button that explains it and its
@@ -333,6 +338,12 @@ taxonomy.
   MyMiniFactory), resolved to the designer once per designer.
 - Wikipedia articles, resolved to the official website.
 - Wayback Machine and AMP cache links, checked against the live site.
+- What it leaves out: words on help, documentation and legal pages ("redeem
+  a gift card"), price lists on donation and pricing pages, other people's
+  products on a site's gift guides (its own shops still count), the writers
+  a Substack recommends, commenters' profiles, and the same item linked in
+  several languages. Articles about gifts are not followed, and gift guides
+  are read last.
 
 ## Being a good visitor
 

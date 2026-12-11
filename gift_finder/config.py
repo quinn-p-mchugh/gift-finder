@@ -363,6 +363,14 @@ MAX_PER_KIND: int = _CRAWL["max_per_kind"]
 """Most findings of one kind per row."""
 PLATFORM_SITE_PAGES = RulePattern(_CRAWL["platform_site_pages"])
 """Paths of a platform's own pages (terms, sign-up, home), which support no one."""
+PLATFORM_SERVICE_HOSTS = RulePattern(_CRAWL["platform_service_hosts"])
+"""Subdomains of a platform that hold its own pages (``privacy.patreon.com``)."""
+INFO_PAGES = RulePattern(_CRAWL["info_pages"])
+"""Help, documentation and legal pages, matched against ``host/path``."""
+NOT_LISTING_PAGES = RulePattern(_CRAWL["not_listing_pages"])
+"""Donation, pricing and membership pages, whose prices are not items for sale."""
+GUIDE_PAGES = RulePattern(_CRAWL["guide_pages"])
+"""Gift guides and lists of picks, which name other people's products."""
 DISCOUNT_BEFORE = RulePattern(_CRAWL["discount_before"])
 """Words just before a price that make it a discount ("Save up to")."""
 DISCOUNT_AFTER = RulePattern(_CRAWL["discount_after"])
@@ -401,6 +409,10 @@ RULE_PATTERNS: dict[str, RulePattern] = {
     "article_path": ARTICLE_PATH_PATTERN,
     "store_evidence": STORE_EVIDENCE,
     "platform_site_pages": PLATFORM_SITE_PAGES,
+    "platform_service_hosts": PLATFORM_SERVICE_HOSTS,
+    "info_pages": INFO_PAGES,
+    "not_listing_pages": NOT_LISTING_PAGES,
+    "guide_pages": GUIDE_PAGES,
     "discount_before": DISCOUNT_BEFORE,
     "discount_after": DISCOUNT_AFTER,
 }

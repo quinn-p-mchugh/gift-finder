@@ -9,7 +9,7 @@
 [[phrase]]
 label = 'Gift card'
 kind = 'gift'
-pattern = '\b(buy|purchase|give|send|shop|order|get) (an? |our |e-?)?gift[ -]?(card|certificate|voucher)s?\b|\be-?gift[ -]?cards?\b|\bgift[ -]?(card|certificate|voucher)s? (are )?(available|on sale)\b'
+pattern = '\b(buy|purchase|give|send|shop|order|get) (an? |our )?(e-?)?gift[ -]?(card|certificate|voucher)s?\b|\bgift[ -]?(card|certificate|voucher)s? (are )?(available|on sale)\b'
 
 [[phrase]]
 label = 'Gift card'
@@ -54,7 +54,7 @@ pattern = '\bbook (an |your )?(appointment|session|class|lesson|treatment|massag
 label = 'Commissions'
 kind = 'service'
 links_only = true
-pattern = '\bcommissions?\b|\bcommission (a|an|me)\b'
+pattern = '^\s*(art |custom |open )?commissions?( (are )?(open|info|available|welcome))?\s*$|\bcommission (a|an|me)\b|\bcommissions (are )?open\b'
 
 [[phrase]]
 label = 'Art for sale'
@@ -80,7 +80,7 @@ pattern = '\bbecome a (member|patron|supporter|sustainer|subscriber)\b|\bjoin (a
 [[phrase]]
 label = 'Paid subscription'
 kind = 'membership'
-pattern = '\bpaid subscri(ption|ber)s?\b|\bupgrade to paid\b|\bfounding member\b|\bpremium (plan|membership|tier)\b'
+pattern = '\bpaid subscri(ption|ber)s?\b|\bupgrade to paid\b|\bpremium (plan|membership|tier)\b'
 
 [[phrase]]
 label = 'Pass'
@@ -160,7 +160,7 @@ pattern = '\bbook a (free )?(call|session|consultation|discovery call)\b|\b(1:1|
 [[phrase]]
 label = 'Trip / tour / retreat'
 kind = 'event'
-pattern = '\b(book|join|register for|reserve) (a |our |the |this )?[\w-]* ?(retreat|tour|trip)s?\b|\bguided (trips?|tours?|walks?|hikes?)\b|\bfactory tours?\b|\bclub trips?\b'
+pattern = '\b(book|join|register for|reserve) (a |our |the |this )?[\w-]* ?(retreat|tour|trip)s?\b|\bfactory tours?\b|\bclub trips?\b'
 
 [[phrase]]
 label = 'Trip / tour / retreat'

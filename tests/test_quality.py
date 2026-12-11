@@ -413,3 +413,198 @@ def test_one_missing_rate_keeps_the_others(tmp_path: Path):
         z.writestr("eurofxref.csv", "Date, USD, ISK, \n9 December 2026, 1.2000, N/A, \n")
     rates = load_rates(url=archive.as_uri())
     assert rates.source == SOURCE_DOWNLOADED and "USD" in rates.per_eur and "ISK" not in rates.per_eur
+
+
+# -- review of 1,200 real results (December 2026) -------------------------------
+
+
+@pytest.mark.parametrize(
+    ("label", "text"),
+    [
+        ("Commissions", "Labor Commission"),  # syracusedsa.org menu
+        ("Commissions", "City Boards and Commissions"),  # syr.gov
+        ("Commissions", "Become our affiliate. Earn 30% commission!"),  # testimonial.to
+        ("Paid subscription", "he is a founding member of the Victory Gardens Project"),  # freedomarchives.org
+        ("Trip / tour / retreat", "Explore Wikiversity by taking a guided tour or jump in"),  # en.wikiversity.org
+        ("Gift card", "$100 EcoFlow eGift Card: Twenty (20) winners will each receive"),  # us.ecoflow.com rules
+        ("Gift card", "1,000 automated invitations eGift cards integration"),  # testimonial.to pricing
+    ],
+)
+def test_review_rules_skip_what_sells_nothing(label, text):
+    """Government bodies, affiliate offers, biographies and feature lists are not offers."""
+    assert not rule_matches(label, text)
+
+
+@pytest.mark.parametrize(
+    ("label", "text"),
+    [
+        ("Commissions", "COMMISSIONS"),  # stuartmcmillen.com menu
+        ("Gift card", "E-Gift Cards"),  # thriftbooks.com link
+        ("Paid subscription", "if you'd like to become a paid subscriber"),  # sharonblackie.net
+    ],
+)
+def test_review_rules_keep_real_offers(label, text):
+    """The narrowed rules still find these offers."""
+    assert rule_matches(label, text)
+
+
+def test_items_for_sale_keep_their_price_range():
+    """heartofecovillages.org: the range "$25 to $105" was emptied when reports were written."""
+    found = tidy(
+        [
+            phrase(
+                "Items for sale",
+                "4 prices on this page",
+                link="https://www.heartofecovillages.org/shop",
+                page="https://www.heartofecovillages.org/shop",
+                kind=KIND_SHOP,
+                price="$25 to $105",
+            )
+        ]
+    )
+    assert found[0].price == "$25 to $105"
+
+
+def test_prices_on_donation_and_pricing_pages_are_not_items_for_sale():
+    """common-planet.org/donate lists gift amounts; about.readthedocs.com/pricing/ lists plans."""
+    shop = "Pyrex Cup Set, set of 2, 1 available $35.00 Turtle Dish $18.00 Cornucopias $45.00"
+    assert detect.items_for_sale("https://common-planet.org/donate", shop, [], "") == []
+    assert detect.items_for_sale("https://about.readthedocs.com/pricing/", shop, [], "") == []
+    old = phrase("Items for sale", "3 prices on this page", page="https://common-planet.org/donate", price="$5 to $50")
+    assert tidy([old]) == []
+
+
+def test_words_on_help_and_legal_pages_are_not_finds():
+    """mealtrain.com help articles and docs.documenso.com describe products; they offer nothing."""
+    help_page = "https://www.mealtrain.com/help/article/463-redeem-a-gift-card"
+    docs_page = "https://docs.documenso.com/docs/policies/support"
+    old = [
+        phrase("Gift card", "eGift card emails are sent by The Gift Card Shop", page=help_page, kind=KIND_GIFT),
+        phrase("Paid subscription", "Available on paid subscription plans", page=docs_page),
+    ]
+    assert tidy(old) == []
+
+
+def test_platform_subdomain_and_policy_links_are_not_finds():
+    """deathcafe.com's Patreon page links privacy.patreon.com; us.brompton.com links Calendly's privacy page."""
+    links = [
+        ("https://privacy.patreon.com/policies", "Privacy Policy"),
+        ("https://support.patreon.com/hc/en-us", "Support"),
+        ("https://calendly.com/pages/privacy#cookies-and-other-tracking-mechanisms", "Learn more about this provider"),
+        ("https://www.patreon.com/deathcafe", "Patreon"),
+    ]
+    found = detect.signals_from_links("https://deathcafe.com/", links, "deathcafe.com")
+    assert [s.link for s in found] == ["https://www.patreon.com/deathcafe"]
+
+
+def test_substack_recommendations_and_profiles_are_not_finds():
+    """experimental-history.com recommends other writers; herbivore.club shows commenters' profiles."""
+    page = "https://www.experimental-history.com/"
+
+    def link(url, text=""):
+        return Signal("Newsletter (may be free)", "Substack", page, link=url, snippet=text, method="link")
+
+    old = [
+        link("https://rabbitcavern.substack.com/?utm_source=homepage_recommendations&utm_campaign=64590"),
+        link("https://rabbitcavern.substack.com/"),
+        link("https://substack.com/profile/533374-aurelie-juliette", "View Aurelie Juliette's profile"),
+        link("https://substack.com/@kinderworld", "View Kinder World's profile"),
+        link("https://substack.com/@experimentalhistory"),
+    ]
+    assert [s.link for s in tidy(old)] == ["https://substack.com/@experimentalhistory"]
+
+
+def test_gift_guides_keep_only_the_sites_own_offers():
+    """pleasurepie.org's gift guides link other sellers' Etsy listings; its own shop and Patreon count."""
+    guide = "https://www.pleasurepie.org/holiday-gift-guide.html"
+
+    def link(url, page, label="Etsy"):
+        return Signal(KIND_SHOP, label, page, link=url, method="link")
+
+    found = tidy(
+        [
+            link("https://www.etsy.com/shop/pleasurepie/", "https://www.pleasurepie.org/"),
+            link("https://www.etsy.com/listing/244916758/blue-body-activism-kit", guide),
+            link("https://www.etsy.com/shop/pleasurepie/", guide),
+            link("https://patreon.com/pleasurepie", guide, "Patreon"),
+            phrase("Merch / prints", "Bellies Are Badass Tote Bag", page=guide, kind=KIND_SHOP),
+        ]
+    )
+    assert [(s.label, s.link) for s in found] == [
+        ("Etsy", "https://www.etsy.com/shop/pleasurepie/"),
+        ("Patreon", "https://patreon.com/pleasurepie"),
+    ]
+
+
+def test_one_item_in_several_languages_is_one_find():
+    """imagineearth.info links its Steam page once per language."""
+    page = "https://www.imagineearth.info/"
+    urls = [
+        "https://store.steampowered.com/app/280720/Imagine_Earth",
+        "https://store.steampowered.com/app/280720",
+        "https://store.steampowered.com/app/280720/Imagine_Earth/?l=german",
+    ]
+    found = tidy(Signal("Digital product", "Steam", page, link=u, method="link") for u in urls)
+    assert len(found) == 1
+
+
+def test_html_entities_in_names_are_decoded():
+    """shop.salman.io's page tags wrote "Stickers &amp; Bookmark"."""
+    link = "https://shop.salman.io/products/wandering-spirits-signed-edition"
+    label = "Product: Wandering Spirits: Signed Edition w/ Stickers &amp; Bookmark"
+    found = tidy([Signal(KIND_SHOP, label, link, link=link, price="20.00 USD", method="meta")])
+    assert display_title(found[0]) == "Wandering Spirits: Signed Edition w/ Stickers & Bookmark"
+
+
+def test_articles_about_gifts_are_not_followed():
+    """gregoryheller.com spent its page budget on 2005 posts about gift giving."""
+    from gift_finder.crawler import follow_priority
+
+    assert follow_priority("https://gregoryheller.com/2005/gift-giving-revisited/", "Gift giving revisited") is None
+    assert follow_priority("https://www.herbivore.club/p/zoos-are-prisons-with-gift-shops", "Zoos") is None
+    assert follow_priority("https://x.org/blog/gift-memberships/", "Gift Memberships") == 1
+    assert follow_priority("https://www.pleasurepie.org/holiday-gift-guide.html", "Holiday gift guide") == 3
+    assert follow_priority("https://x.org/gift-card", "Gift card") == 0
+
+
+# -- titles from the 1,200-result review --------------------------------------------
+
+
+def test_titles_say_whose_offer_it_is():
+    """A title that only names a kind ("Shopify store", "Donate") adds the page or site name."""
+    store = Signal(KIND_SHOP, "Shopify store", "https://betterfarming.co.uk/", method="meta")
+    assert display_title(store, "betterfarming.co.uk") == "Shopify store: betterfarming.co.uk"
+    titled = Signal(KIND_SHOP, "Shopify store", "https://b.co.uk/", method="meta", page_title="Home | Better Farming")
+    assert display_title(titled) == "Shopify store: Better Farming"
+    donate = Signal("Donation", "Donation", "https://www.farmtransparency.org/", snippet="Donate", method="phrase")
+    assert display_title(donate, "farmtransparency.org") == "Donate: farmtransparency.org"
+
+
+def test_platform_links_are_named_by_their_owner():
+    """gfi.org links its Substack; projectoutfox.com its Patreon; helpscout.com its App Store app."""
+
+    def link(label, url):
+        return Signal("Membership / subscription", label, "https://x.org/", link=url, method="link")
+
+    assert (
+        display_title(link("Substack", "https://thegoodfoodinstitute.substack.com/"))
+        == "Substack: Thegoodfoodinstitute"
+    )
+    assert display_title(link("Patreon", "https://www.patreon.com/projectoutfox")) == "Patreon: Projectoutfox"
+    app = link("App Store", "https://apps.apple.com/us/app/help-scout/id966327660")
+    assert display_title(app) == "App Store: Help scout"
+
+
+def test_matched_words_are_finished():
+    """lightsonthelake.com: "Give the gift of Lights on the Lake!" was titled "Give the gift of"."""
+    text = "Group Sale Tickets Give the gift of Lights on the Lake! Treat your employees"
+    found = phrase("Gift subscription / membership", text, kind=KIND_GIFT)
+    assert display_title(found) == "Give the gift of Lights on the Lake"
+
+
+def test_finds_carry_their_page_title():
+    """New crawls keep the page's title, so titles can name the page."""
+    html = "<html><head><title>Pannier Hardware &ndash; PannierHooks</title></head><body></body></html>"
+    assert detect.page_title(html) == "Pannier Hardware – PannierHooks"
+    og = '<meta property="og:title" content="Shop | Ana">'
+    assert detect.page_title(og) == "Shop | Ana"
