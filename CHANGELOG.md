@@ -6,6 +6,7 @@ All notable changes, newest first. The format follows [Keep a Changelog](https:/
 
 ### Changed
 
+- The startup estimate and the progress line give times as "45 min", "1 hr, 5 min", or "1 day, 3 hr, 12 min" instead of a count of hours or minutes.
 - In the **What it is** filter, rows keep a space for the ▸ button only when a row beside them has one. A list with nothing to open now lines up with its search box and the other filters, and labels still line up wherever a ▸ shows, as in a tree view.
 - A run that was stopped and continued no longer opens pages again that finished rows already read. Those pages, with their finds and the links worth following, are saved to a new `pages.jsonl` and reused, as in a run that never stopped. Before, a saved page's row could load its site's shop page a second time after a restart. The log now says how many rows an earlier run already crawled, and how many of those failed.
 
