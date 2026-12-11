@@ -35,6 +35,7 @@ from .rates import Rates
 FIELDS = (
     "title",
     "kind",
+    "category",
     "giftable",
     "physical",
     "price",
@@ -76,7 +77,10 @@ KIND_HELP = {
     KIND_SERVICE: "Coaching, commissions, appointments or another service you book.",
     KIND_DIGITAL: "A game, app, template, download or other digital item.",
     KIND_BOOK: "A book by the person or organization, or a shop selling it.",
-    KIND_SHOP: "A physical item, or a shop that sells them: merch, prints, mugs, clothing.",
+    KIND_SHOP: (
+        "A physical item, or a shop that sells them: merch, prints, mugs, clothing. "
+        "Items are grouped by Shopify's product categories."
+    ),
     KIND_CROWDFUND: "A crowdfunding campaign you can back.",
     KIND_TIP: "A one-off tip, such as Ko-fi or Buy Me a Coffee.",
     KIND_SPONSOR: "A recurring sponsorship, such as GitHub Sponsors or Open Collective.",
@@ -90,7 +94,10 @@ FACETS: tuple[dict[str, object], ...] = (
         "key": "kind",
         "title": "What it is",
         "open": True,
-        "about": "The type of thing you could buy, give or join.",
+        "tree": True,
+        "about": "The type of thing you could buy, give or join. Press ▸ next to a type to see what is in it; "
+        "products are sorted into Shopify's product categories. Ticking a group inside a type shows only "
+        "that group.",
         "values": KIND_HELP,
     },
     {

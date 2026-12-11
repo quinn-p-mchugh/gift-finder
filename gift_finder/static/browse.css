@@ -71,6 +71,12 @@ aside { position: sticky; top: 7.5rem; align-self: start; max-height: calc(100vh
 .opt .label { flex: 1; overflow-wrap: anywhere; }
 .opt .n { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
 .opt.zero { color: var(--muted); }
+.branch { display: flex; gap: .15rem; align-items: flex-start; }
+.branch .opt { flex: 1; }
+.twisty, .twisty-space { flex: none; width: 1.5rem; }
+.twisty { border: 0; background: none; color: var(--muted); font: inherit; padding: .2rem 0; cursor: pointer; }
+.twisty:hover { color: var(--accent); }
+.twig { margin-left: 1.25rem; border-left: 1px solid var(--line); padding-left: .25rem; }
 .filter-box { width: 100%; margin: 0 0 .4rem; padding: .3rem .5rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
 .range { display: flex; gap: .5rem; align-items: end; margin-bottom: .5rem; }
 .range label { flex: 1; font-size: .85rem; color: var(--muted); }

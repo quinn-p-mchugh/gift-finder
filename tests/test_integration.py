@@ -405,6 +405,7 @@ def golden_rows(crawl: Crawl) -> dict:
                 "saved_url",
                 "scope",
                 "kind",
+                "category",
                 "label",
                 "title",
                 "price",

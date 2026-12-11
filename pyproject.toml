@@ -18,6 +18,7 @@ dependencies = [
     "trafilatura>=2.4.0",         # a page's main text, without menus and footers
     "tldextract>=5.4.0",          # registrable domains from the Public Suffix List
     "Protego>=0.7.0",             # robots.txt parsing per RFC 9309
+    "model2vec>=0.12.1",          # small embedding model: files products in Shopify's taxonomy
 ]
 keywords = ["bookmarks", "gifts", "creators", "raindrop", "crawler", "patreon"]
 classifiers = [
@@ -53,8 +54,8 @@ version = { attr = "gift_finder.__version__" }
 include = ["gift_finder*"]
 
 [tool.setuptools.package-data]
-# Rule files and the report page's script and styles ship with the package.
-gift_finder = ["rules/*.toml", "static/*", "static/vendor/*"]
+# Rule files, the Shopify taxonomy, and the report page's script and styles ship with the package.
+gift_finder = ["rules/*.toml", "data/*", "static/*", "static/vendor/*"]
 
 [tool.ruff]
 # Match CI (the dev group, locked in requirements.txt); a newer ruff checks different rules.

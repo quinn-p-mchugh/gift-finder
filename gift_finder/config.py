@@ -137,6 +137,25 @@ class PhraseRule:
     action_only: bool = False
 
 
+@dataclass(frozen=True)
+class ProductKindRule:
+    """Signs that a product is not a physical item, and the kind it is.
+
+    Attributes:
+        kind: One of the ``KIND_*`` constants.
+        name: Pattern for the product's name, or None.
+        link: Pattern for the link to the product, or None.
+        host: Pattern for the store's host, or None.
+        unless: Pattern for names the rule must skip, or None.
+    """
+
+    kind: str
+    name: Pattern[str] | None = None
+    link: Pattern[str] | None = None
+    host: Pattern[str] | None = None
+    unless: Pattern[str] | None = None
+
+
 # ---------------------------------------------------------------------------
 # Loading the rule files
 # ---------------------------------------------------------------------------
@@ -352,6 +371,13 @@ SHOPIFY_TYPES: list[tuple[str, Pattern[str]]] = [
     (kind_named(name), compile_rule(pattern)) for name, pattern in _CRAWL["shopify_types"].items()
 ]
 """Shopify product types and the kind each means, first match wins."""
+PRODUCT_KINDS: tuple[ProductKindRule, ...] = tuple(
+    ProductKindRule(
+        kind_named(rule["kind"]), **{k: compile_rule(rule[k]) for k in ("name", "link", "host", "unless") if k in rule}
+    )
+    for rule in _CRAWL.get("product_kind", [])
+)
+"""Products that are not physical items: which kind each is, first match wins."""
 
 RULE_LISTS: dict[str, set[str] | list[str]] = {
     "skip": DEFAULT_SKIP_HOSTS,

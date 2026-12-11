@@ -10,7 +10,18 @@ from pathlib import Path
 import pytest
 
 from gift_finder import detect
-from gift_finder.config import KIND_BOOK, KIND_COURSE, KIND_GIFT, KIND_SHOP, PHRASE_RULES
+from gift_finder.config import (
+    KIND_BOOK,
+    KIND_COURSE,
+    KIND_DIGITAL,
+    KIND_DONATION,
+    KIND_EVENT,
+    KIND_GIFT,
+    KIND_MEMBERSHIP,
+    KIND_SERVICE,
+    KIND_SHOP,
+    PHRASE_RULES,
+)
 from gift_finder.models import Signal
 from gift_finder.prices import parse_price
 from gift_finder.rates import SOURCE_BUNDLED, SOURCE_DOWNLOADED, load_rates
@@ -136,6 +147,70 @@ def test_shopify_products_are_filed_by_type():
     assert found["Product: No. 18 Bananas"].kind == KIND_BOOK
     assert found["Product: Logo Mug"].kind == KIND_SHOP
     assert found["Gift card: Digital Gift Card"].price == "from 10.00 GBP"
+
+
+def _product(name: str, link: str, method: str = "jsonld", product_type: str = "") -> Signal:
+    """Build a product find as a store's page or catalogue gives it.
+
+    Args:
+        name: The product's name.
+        link: The link to the product.
+        method: How it was found.
+        product_type: The Shopify product type, if any.
+
+    Returns:
+        A physical shop find.
+    """
+    return Signal(KIND_SHOP, f"Product: {name}", link, link, "$10.00", product_type, False, method)
+
+
+@pytest.mark.parametrize(
+    ("name", "link", "kind"),
+    [
+        ("STA Associate Membership Gift", "https://sandplay.org/product/sta-gift", KIND_GIFT),
+        ("Sponsor Rusty", "https://bestfriends.org/products/sponsor-rusty", KIND_DONATION),
+        ("Choose the Amount", "https://exitinternational.net/store/product/donations/", KIND_DONATION),
+        ("Digital Project Wake Up Film Screening (Campus)", "https://activeminds.org/shop/screening", KIND_EVENT),
+        ("Turnkey Installation Service", "https://us.ecoflow.com/products/turnkey-installation", KIND_SERVICE),
+        ("Solar Installer Carrd Template", "https://templatery.carrd.co/#solar", KIND_DIGITAL),
+        ("Coupon Popup", "https://www.commoninja.com/widgets/coupon-popup", KIND_DIGITAL),
+        ("Monthly Print & Digital", "https://strangematters.coop/products/monthly", KIND_MEMBERSHIP),
+        ("SpendScan", "https://spendscan.app/pricing", KIND_MEMBERSHIP),
+        ("Without Sanctuary: Lynching Photography in America (Signed)", "https://withoutsanctuary.com/p/1", KIND_BOOK),
+        ("Gift Box! 20 Books for only $100!", "https://pmpress.org/products/gift-box-20-books", KIND_BOOK),
+        ("My Mom: An Interview Journal", "https://www.thriftbooks.com/w/my-mom/", KIND_BOOK),
+        (
+            "The Precipice: Existential Risk and the Future of Humanity",
+            "https://impactbooks.store/products/p",
+            KIND_BOOK,
+        ),
+    ],
+)
+def test_products_that_are_not_physical_items_move_kind(name, link, kind):
+    """Real product names and links from a crawl, filed by ``product_kind`` in rules/crawl.toml."""
+    assert tidy([_product(name, link)])[0].kind == kind
+
+
+@pytest.mark.parametrize(
+    ("name", "link"),
+    [
+        ("Sorry, I\u2019m Booked Crewneck", "https://silentbook.club/products/booked-crewneck"),
+        ("THE GREAT GATSBY Tote Bag | Banned Books Collection", "https://silentbook.club/products/the-great-gatsby"),
+        ("Book Tote", "https://store.emergencemagazine.org/products/tote-bag-black"),
+        # Not seen yet: emergencemagazine.org's tote, as if a bookshop sold it.
+        ("Book Tote", "https://impactbooks.store/products/tote-bag-black"),
+        ("LifeStraw Home Replacement Filters", "https://lifestraw.com/products/lifestraw-home-replacement-filters"),
+    ],
+)
+def test_physical_products_stay_in_the_shop(name, link):
+    """Merch that mentions books, and a store's ordinary products, stay physical items."""
+    assert tidy([_product(name, link)])[0].kind == KIND_SHOP
+
+
+def test_a_shopify_donation_type_is_a_donation():
+    """lifestraw.com sells "Give safe water" with the product type "donations"."""
+    found = tidy([_product("Give safe water", "https://lifestraw.com/products/donation", "shopify", "donations")])
+    assert found[0].kind == KIND_DONATION
 
 
 def test_body_text_rules_read_the_main_text_only():
@@ -271,13 +346,10 @@ def test_snippets_are_cut_at_whole_words():
     assert trimmed.startswith("…the same belief") and trimmed.endswith("…")
 
 
-def test_one_word_snippet_is_kept():
-    """A snippet that is one long lowercase word, such as a link's address, crashed the report.
-
-    The run that showed it ended on interfaithamerica.org.
-    """
-    url = "https://interfaithamerica.org/support-interfaith-america-with-a-gift-today/"
-    assert trim_snippet(url) == url
+def test_a_snippet_that_is_one_long_link_is_kept():
+    """senja.io's snippet was a bare Google Play link, one lowercase word."""
+    link = "https://play.google.com/store/apps/details?id=com.roehl.habitkit&hl=en&gl=US"
+    assert trim_snippet(link) == link
 
 
 # -- prices and rates -----------------------------------------------------------------
