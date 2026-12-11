@@ -390,3 +390,23 @@ def test_rates_are_downloaded_when_possible(tmp_path: Path):
     rates = load_rates(url=archive.as_uri())
     assert (rates.source, rates.date, rates.per_eur["USD"]) == (SOURCE_DOWNLOADED, "2026-12-09", 1.2)
     assert load_rates(url=(tmp_path / "missing.zip").as_uri()).source == SOURCE_BUNDLED
+
+
+def test_script_links_never_become_finds():
+    """A page's structured data could name a platform inside a javascript: address."""
+    html = (
+        '<script type="application/ld+json">{"@type":"Organization","name":"X",'
+        '"sameAs":["javascript://github.com/sponsors/x%0Aalert(1)","https://github.com/sponsors/real"]}</script>'
+    )
+    links = [s.link for s in detect.signals_from_jsonld("https://a.org/", html)]
+    assert links == ["https://github.com/sponsors/real"]
+    assert detect.match_platform("javascript://patreon.com/x") is None
+
+
+def test_one_missing_rate_keeps_the_others(tmp_path: Path):
+    """The European Central Bank sometimes writes N/A for one currency."""
+    archive = tmp_path / "eurofxref.zip"
+    with zipfile.ZipFile(archive, "w") as z:
+        z.writestr("eurofxref.csv", "Date, USD, ISK, \n9 December 2026, 1.2000, N/A, \n")
+    rates = load_rates(url=archive.as_uri())
+    assert rates.source == SOURCE_DOWNLOADED and "USD" in rates.per_eur and "ISK" not in rates.per_eur

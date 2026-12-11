@@ -19,6 +19,8 @@ const SEP = ' > '; // joins the levels of "What it is" (kind > group > subgroup)
 const STORE_KEYS = { shortlist: 'gift-finder:shortlist', hidden: 'gift-finder:hidden', currency: 'gift-finder:currency' };
 
 const $ = s => document.querySelector(s);
+// Only web addresses become links; anything else (javascript:, data:) links nowhere.
+const safeUrl = u => (/^https?:\/\//i.test(String(u ?? '')) ? String(u) : '#');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ---------------------------------------------------------------- storage
@@ -207,8 +209,8 @@ function shortPath(url) {
 }
 function whereHtml(f) {
   if (f.scope === 'saved link') return 'Your saved link';
-  if (f.how_found === 'store catalogue') return `In the store's product list at <a href="${esc(storeHome(f.link))}" target=_blank rel=noopener>${esc(shortPath(storeHome(f.link)))}</a>`;
-  return `Found on <a href="${esc(f.found_on)}" target=_blank rel=noopener>${esc(shortPath(f.found_on))}</a>`;
+  if (f.how_found === 'store catalogue') return `In the store's product list at <a href="${esc(safeUrl(storeHome(f.link)))}" target=_blank rel=noopener>${esc(shortPath(storeHome(f.link)))}</a>`;
+  return `Found on <a href="${esc(safeUrl(f.found_on))}" target=_blank rel=noopener>${esc(shortPath(f.found_on))}</a>`;
 }
 function card(f, withSite) {
   const starred = shortlist.has(f.key), isHidden = hidden.has(f.key);
@@ -216,7 +218,7 @@ function card(f, withSite) {
   if (f.giftable === 'yes') tags.push('<span class="tag gift">Sold as a gift</span>');
   const snippet = f.snippet && !f.title.toLowerCase().includes(String(f.snippet).toLowerCase()) ? f.snippet : '';
   return `<article class="card${isHidden ? ' hidden-find' : ''}" data-key="${esc(f.key)}">
-    <h3><a href="${esc(f.link)}" target=_blank rel=noopener>${esc(f.title)}</a></h3>
+    <h3><a href="${esc(safeUrl(f.link))}" target=_blank rel=noopener>${esc(f.title)}</a></h3>
     ${withSite ? `<div class=site>${esc(f.site_name)}</div>` : ''}
     <div class=tags>${tags.join('')}${priceHtml(f)}</div>
     ${snippet ? `<p class=snip>${highlight(snippet, f.matched)}</p>` : ''}
@@ -232,7 +234,7 @@ function groupHeader(g) {
     String(f.saved_title).split(' | ').forEach((t, i) => { if (t && !titles.includes(t)) { titles.push(t); urls.push(String(f.saved_url).split(' | ')[i] || ''); } });
     f.folders.forEach(x => folders.add(x));
   }
-  const first = titles.length ? `From your bookmark <a href="${esc(urls[0])}" target=_blank rel=noopener>${esc(titles[0])}</a>${titles.length > 1 ? ` and ${titles.length - 1} more` : ''}` : '';
+  const first = titles.length ? `From your bookmark <a href="${esc(safeUrl(urls[0]))}" target=_blank rel=noopener>${esc(titles[0])}</a>${titles.length > 1 ? ` and ${titles.length - 1} more` : ''}` : '';
   const bits = [first, [...folders].map(esc).join(', '), g.saved ? `Saved ${savedDate(g.saved)}` : ''].filter(Boolean);
   const gifts = g.finds.filter(f => f.giftable === 'yes').length;
   const counts = `${g.finds.length} find${g.finds.length === 1 ? '' : 's'}${gifts ? ` · ${gifts} sold as gift${gifts === 1 ? '' : 's'}` : ''}`;

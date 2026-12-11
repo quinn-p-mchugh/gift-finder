@@ -5,8 +5,10 @@ skip = [
     'localhost',
 ]
 
-# Hosts shared by many owners: each owner or item gets its own row, keyed by
-# the owner part of the path (patreon.com/ana, amazon.com/dp/B0...).
+# Hosts shared by many owners. Saved links on them are grouped by owner from
+# the shape of the links themselves (gift_finder/owners.py): several saved
+# links under one name (old.reddit.com/r/anki, patreon.com/ana) are one row,
+# and every other link stands alone. [[owner_alias]] below handles exceptions.
 multi_tenant = [
     'addons.mozilla.org', 'alternativeto.net', 'amazon.ca', 'amazon.co.uk',
     'amazon.com', 'amazon.de', 'ankiweb.net', 'apps.apple.com',
@@ -32,35 +34,15 @@ multi_tenant = [
     'udemy.com', 'vimeo.com', 'x.com', 'zcal.co',
 ]
 
-# Path segments that name a kind of page rather than an owner (patreon.com/c/NAME).
-owner_containers = [
-    '3d-model', 'addon', 'app', 'apps', 'boardgame', 'c',
-    'channel', 'class', 'classes', 'company', 'course', 'courses',
-    'creator', 'creators', 'd', 'designer', 'designers', 'detail',
-    'details', 'dp', 'e', 'f', 'folders', 'id',
-    'in', 'info', 'item', 'items', 'learn', 'list',
-    'listing', 'lists', 'member', 'members', 'micromasters', 'model',
-    'models', 'name', 'o', 'org', 'organizer', 'organizers',
-    'package', 'people', 'place', 'podcast', 'product', 'professional-certificate',
-    'professional-certificates', 'profile', 'profiles', 'project', 'projects', 'r',
-    'school', 'shop', 'shops', 'show', 'specializations', 'title',
-    'u', 'user', 'users', 'xseries',
-]
-
-# Suffixes shared by unrelated tenants: two subdomains of these are different sites.
+# Suffixes shared by unrelated tenants: two subdomains of these are different
+# sites. Only those the Public Suffix List (bundled with tldextract) lacks.
 shared_suffixes = [
-    'ac.uk', 'bandcamp.com', 'beehiiv.com', 'bigcartel.com',
-    'blogspot.com', 'bubbleapps.io', 'buttondown.email', 'carrd.co',
-    'co.in', 'co.jp', 'co.nz', 'co.uk',
-    'com.au', 'com.br', 'fly.dev', 'ghost.io',
-    'github.io', 'gitlab.io', 'glitch.me', 'gumroad.com',
-    'herokuapp.com', 'itch.io', 'kajabi.com', 'mailchimpsites.com',
-    'myshopify.com', 'neocities.org', 'netlify.app', 'notion.site',
-    'org.au', 'org.uk', 'pages.dev', 'podia.com',
-    'square.site', 'squarespace.com', 'substack.com', 'super.site',
-    'teachable.com', 'thinkific.com', 'thundertix.com', 'ticketspice.com',
-    'tumblr.com', 'vercel.app', 'webflow.io', 'weebly.com',
-    'wixsite.com', 'wordpress.com',
+    'bandcamp.com', 'beehiiv.com', 'bigcartel.com', 'buttondown.email',
+    'ghost.io', 'gumroad.com', 'itch.io', 'kajabi.com',
+    'mailchimpsites.com', 'neocities.org', 'podia.com', 'squarespace.com',
+    'substack.com', 'super.site', 'teachable.com', 'thinkific.com',
+    'thundertix.com', 'ticketspice.com', 'tumblr.com', 'weebly.com',
+    'wordpress.com',
 ]
 
 # Link shorteners resolved to where they lead.
@@ -147,3 +129,22 @@ terms_url = 'https://x.com/en/tos'
 hosts = [
     'mobile.twitter.com', 't.co', 'twitter.com', 'x.com',
 ]
+
+# A path prefix that is not part of an owner's name, so it is ignored when
+# grouping: patreon.com/c/ana and patreon.com/cw/ana are patreon.com/ana, and
+# with only a few saved courses udemy.com/course/ would look like an owner.
+[[owner_alias]]
+host = 'patreon.com'
+strip = 'c'
+
+[[owner_alias]]
+host = 'patreon.com'
+strip = 'cw'
+
+[[owner_alias]]
+host = 'producthunt.com'
+strip = 'products'
+
+[[owner_alias]]
+host = 'udemy.com'
+strip = 'course'

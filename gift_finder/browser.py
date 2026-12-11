@@ -7,12 +7,12 @@ import contextlib
 import logging
 from typing import TYPE_CHECKING, Any
 
-from . import __version__
+from . import __version__, netguard
 from .config import BOT_WALL_PATTERN, CrawlSettings
 from .models import PageResult
 
 if TYPE_CHECKING:
-    from playwright.async_api import APIRequestContext, Browser, BrowserContext, Page, Playwright, Route
+    from playwright.async_api import APIRequestContext, Browser, BrowserContext, CDPSession, Page, Playwright
 
 LOG = logging.getLogger(__name__)
 
@@ -92,7 +92,6 @@ class BrowserSession:
             java_script_enabled=True,
             ignore_https_errors=True,
         )
-        await context.route("**/*", _block_heavy_resources)
         self._context = context
         self._active[id(context)] = 0
         self._sites_on_context = 0
@@ -188,19 +187,56 @@ class BrowserSession:
             pass
 
 
-async def _block_heavy_resources(route: Route) -> None:
-    """Abort image, media and font requests; let everything else through.
+async def _intercept(context: BrowserContext, page: Page) -> None:
+    """Pause every request the page makes, redirects included, to refuse heavy files and local addresses.
+
+    The Chrome DevTools Protocol is used because Playwright's routes never
+    see a redirect, and a redirect to ``http://192.168.1.1/`` must be
+    refused too (see ``netguard``). Requests still go through Chrome's own
+    network stack.
 
     Args:
-        route: Playwright route.
+        context: The page's browser context.
+        page: A new page, before anything is loaded in it.
     """
+    session = await context.new_cdp_session(page)
+    tasks: set[asyncio.Task[None]] = set()  # held by the listener, so running decisions are not collected
+
+    def paused(event: dict[str, Any]) -> None:
+        """Decide on a paused request without holding up the next event.
+
+        Args:
+            event: The ``Fetch.requestPaused`` event.
+        """
+        task = asyncio.ensure_future(_decide(session, event))
+        tasks.add(task)
+        task.add_done_callback(tasks.discard)
+
+    session.on("Fetch.requestPaused", paused)
+    await session.send("Fetch.enable", {"patterns": [{"urlPattern": "*", "requestStage": "Request"}]})
+
+
+async def _decide(session: CDPSession, event: dict[str, Any]) -> None:
+    """Let one paused request go on, or fail it.
+
+    Args:
+        session: The page's DevTools session.
+        event: The ``Fetch.requestPaused`` event.
+    """
+    url, kind = event["request"]["url"], str(event.get("resourceType", "")).lower()
     try:
-        if route.request.resource_type in BLOCKED_RESOURCES:
-            await route.abort()
+        if kind in BLOCKED_RESOURCES:
+            refuse = True
+        elif kind == "document":  # a page or frame: also look its name up
+            refuse = await netguard.is_blocked(url)
         else:
-            await route.continue_()
-    except Exception:
-        pass
+            refuse = netguard.is_local_quick(url)
+        if refuse:
+            await session.send("Fetch.failRequest", {"requestId": event["requestId"], "errorReason": "BlockedByClient"})
+        else:
+            await session.send("Fetch.continueRequest", {"requestId": event["requestId"]})
+    except Exception:  # the page was closed meanwhile
+        LOG.debug("Request decision for %s not sent", url)
 
 
 async def load_page(context: BrowserContext, url: str, timeout_s: int) -> PageResult:
@@ -217,6 +253,7 @@ async def load_page(context: BrowserContext, url: str, timeout_s: int) -> PageRe
     result = PageResult(requested_url=url)
     page = await context.new_page()
     try:
+        await _intercept(context, page)
         response = await page.goto(url, wait_until="domcontentloaded", timeout=timeout_s * 1000)
         result.status = response.status if response else 0
         content_type = (response.headers.get("content-type", "") if response else "").lower()
@@ -317,6 +354,8 @@ PERMANENT_ERRORS = (
     "ERR_DISALLOWED_URL_SCHEME",
     "ERR_TOO_MANY_REDIRECTS",
     "ENOTFOUND",
+    "ERR_BLOCKED_BY_CLIENT",
+    netguard.BLOCKED_ERROR,
 )
 """Errors another attempt cannot fix: the name does not exist, or the URL is unusable."""
 
@@ -359,6 +398,8 @@ async def load_with_retries(context: BrowserContext, url: str, settings: CrawlSe
     Returns:
         The last page result.
     """
+    if await netguard.is_blocked(url):
+        return PageResult(requested_url=url, error=netguard.BLOCKED_ERROR)
     attempt = 0
     while True:
         try:
@@ -389,7 +430,9 @@ async def fetch_raw(
         ``(status, body_text, content_type)``, or None on network failure.
     """
     try:
-        response = await request.get(url, timeout=timeout_s * 1000, max_redirects=5)
+        response = await netguard.get_safely(request, "get", url, timeout_s)
+        if response is None:
+            return None
         body = await response.body()
         text = body[:max_bytes].decode("utf-8", errors="replace")
         return response.status, text, response.headers.get("content-type", "").lower()
@@ -419,7 +462,9 @@ async def resolve_redirect(
     """
     for method in ("head", "get") if allow_get else ("head",):
         try:
-            response = await getattr(request, method)(url, timeout=timeout_s * 1000, max_redirects=10)
+            response = await netguard.get_safely(request, method, url, timeout_s)
+            if response is None:
+                return None
             if response.status < 400:
                 return response.url or url
         except Exception as exc:
@@ -440,6 +485,8 @@ async def head_once(request: APIRequestContext, url: str, timeout_s: int = 10) -
         when not redirected), or None on network failure.
     """
     try:
+        if await netguard.is_blocked(url):
+            return None
         response = await request.head(url, timeout=timeout_s * 1000, max_redirects=0)
         return response.status, response.headers.get("location", "")
     except Exception as exc:

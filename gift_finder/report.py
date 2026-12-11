@@ -31,11 +31,11 @@ from .browse_page import render_browser
 from .categories import categorize
 from .config import KIND_STATUS, NON_PHYSICAL_KINDS
 from .models import Signal, Site, SiteResult
+from .owners import site_key
 from .prices import parse_price
 from .rates import Rates, load_rates
 from .tidy import repeat_key, tidy
 from .titles import display_title, matched_text, platform_of, trim_snippet
-from .urls import site_key
 
 DB_NAME = "gift_finds.db"
 """File name of the results database."""

@@ -75,7 +75,8 @@ The rules are TOML files in `gift_finder/rules/`. Each one explains its fields a
 | A product is in the wrong group of **What it is** (its kind is right) | `rules/categories.toml` | Add a `[[product]]` whose `pattern` matches its name and whose `category` is a full path from `gift_finder/data/shopify_categories.txt`. Add the product to `tests/category_examples.toml` |
 | A donation, membership or other find is in the wrong group | `rules/categories.toml` | Change or add a `[[group]]`; the first match for a kind wins |
 | A discount ("Save $20", "$10 off") is shown as the price | `rules/crawl.toml` | Add the word to `discount_before` or `discount_after` |
-| Different people's pages on one host share one row | `rules/hosts.toml` | Add the host to `multi_tenant`, and a path word that is not a name (`/c/`, `/user/`) to `owner_containers` |
+| Different people's pages on one host share one row | `rules/hosts.toml` | Add the host to `multi_tenant`; its saved links are then grouped by owner (`owners.py`) |
+| One owner's pages on a shared host are split by another spelling of their page (`/c/ana` and `/ana`) | `rules/hosts.toml` | Add an `[[owner_alias]]` with the host and the prefix to `strip` |
 | Two unrelated subdomains (`ana.example.com`, `bo.example.com`) are treated as one site | `rules/hosts.toml` | Add `example.com` to `shared_suffixes` |
 | A short link is not followed to where it leads | `rules/hosts.toml` | Add the host to `shorteners` |
 | A link-in-bio page is not opened | `rules/hosts.toml` | Add the host to `link_hubs` |
@@ -83,7 +84,7 @@ The rules are TOML files in `gift_finder/rules/`. Each one explains its fields a
 
 Kinds are `gift`, `membership`, `digital`, `course`, `event`, `shop`, `book`, `tip`, `donation`, `sponsor`, `crowdfund`, `newsletter` and `service`. Patterns are [Python regular expressions](https://docs.python.org/3/library/re.html#regular-expression-syntax), matched without regard to case. In TOML, single-quoted strings keep backslashes as they are, so write patterns as `'\bgift\b'`.
 
-Users can add rules of their own without changing the package, with a settings file: see the README's "Settings file".
+Users can add rules of their own without changing the package: `--rules my-rules.toml` takes a file in this same format (see the README's "Your own rules"). It is a good way to try a rule before proposing it here.
 
 ## Before a pull request
 
@@ -104,7 +105,7 @@ There is no minimum: use the list to find untested code worth a test, not to cha
 - **Every function, method, and class has a Google-style docstring**, private and nested ones included: a one-line summary, then `Args:`, `Returns:` and, where it raises, `Raises:`. `ruff` checks public names, `pydoclint` checks that the sections match the signature, and `tests/test_docstrings.py` fails on any function or class without one.
 - **Module-level constants** get a docstring string on the line after them, saying what the value is for. `tests/test_docstrings.py` checks this too (each module's `LOG` is exempt).
 - **Each function does one thing.** `ruff` fails a function with more than 25 statements, 6 arguments, or a complexity above 8. When one grows past that, split it at a natural seam (one step, one kind of page) rather than raising the limit.
-- **No duplicated logic.** `report.html` and `gift_finds.db` are built from the same rows (`report.find_rows`); the rule files and the settings file share one set of builders in `config.py`.
+- **No duplicated logic.** `report.html` and `gift_finds.db` are built from the same rows (`report.find_rows`); the built-in rule files and a user's `--rules` file are read by the same builders in `config.py`.
 - **No em dashes** in code, docs, rules, or anything the report shows. `tests/test_style.py` checks.
 - **The report page's script and styles** live in `gift_finder/static/` and are copied into `report.html` when it is written, so the page works offline. So are the two libraries it uses, [itemsjs](https://github.com/itemsapi/itemsjs) (filters and search) and [Floating UI](https://floating-ui.com/) (placing the filter explanations), from `static/vendor/`.
 

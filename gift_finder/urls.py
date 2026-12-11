@@ -9,9 +9,7 @@ from urllib.parse import parse_qs, unquote, urljoin, urlparse, urlunparse
 import tldextract
 
 from .config import (
-    MULTI_TENANT_HOSTS,
     NO_CRAWL_RULES,
-    OWNER_CONTAINER_SEGMENTS,
     SHARED_SUFFIXES,
     SHORTENER_HOSTS,
     WIKIPEDIA_SUFFIX,
@@ -208,81 +206,6 @@ def is_web_url(url: str) -> bool:
         True for a usable web address.
     """
     return url.startswith(("http://", "https://")) and bool(host_of(url))
-
-
-LOCALE_SEGMENT = re.compile(r"^[a-z]{2}(?:[-_][a-z]{2})?$", re.IGNORECASE)
-"""A language path segment (``/en/``, ``/fr-ca/``)."""
-
-
-def owner_segments(url: str) -> list[str]:
-    """Return the path segments that name the owner or item on a shared host.
-
-    Locale prefixes (``/en/``, ``/en-US/``) are skipped. The first container
-    segment (``c``, ``shop``, ``dp``, ``r``, ``addon`` ...) within the next
-    three segments is kept with the name after it, so
-    ``patreon.com/c/ana/posts`` gives ``["c", "ana"]`` and
-    ``amazon.com/Some-Title/dp/B0ABC`` gives ``["dp", "B0ABC"]``. An ``id``
-    query parameter wins over the path
-    (``play.google.com/store/apps/details?id=org.app``). Without a container
-    the first segment is the owner (``x.com/ana/status/1``).
-
-    Args:
-        url: A URL on a multi-tenant host.
-
-    Returns:
-        Zero, one or two segments.
-    """
-    query_id = parse_qs(urlparse(url).query).get("id")
-    if query_id:
-        return ["id", query_id[0]]
-    segments = path_segments(url)
-    while len(segments) > 1 and LOCALE_SEGMENT.match(segments[0]):
-        segments = segments[1:]
-    if not segments:
-        return []
-    for index, segment in enumerate(segments[:3]):
-        if segment.lower() not in OWNER_CONTAINER_SEGMENTS:
-            continue
-        if index + 1 < len(segments):
-            return [segment, segments[index + 1]]
-    return segments[:1]
-
-
-def site_key(url: str) -> str:
-    """Return the key that groups bookmarks belonging to the same owner.
-
-    Multi-tenant hosts (exact host, not their subdomains) are keyed by the
-    owner part of the path, ignoring a container segment (``patreon.com/c/ana`` and ``patreon.com/ana`` are
-    both ``patreon.com/ana``). Every other host is keyed by itself.
-
-    Args:
-        url: A bookmark URL.
-
-    Returns:
-        The site key, lower-case.
-    """
-    host = host_of(url)
-    if host not in MULTI_TENANT_HOSTS:
-        return host
-    owner = owner_segments(url)
-    return f"{host}/{owner[-1].lower()}" if owner else host
-
-
-def site_root(url: str) -> str:
-    """Return the page that best represents a site's owner.
-
-    Args:
-        url: A bookmark URL.
-
-    Returns:
-        The origin for ordinary sites, or origin plus the owner path for
-        multi-tenant hosts.
-    """
-    if host_of(url) in MULTI_TENANT_HOSTS:
-        owner = owner_segments(url)
-        if owner:
-            return f"{origin_of(url)}/{'/'.join(owner)}"
-    return origin_of(url) + "/"
 
 
 ARCHIVE_PREFIX = re.compile(r"^https?://web\.archive\.org/web/[^/]+/(?P<url>https?://.+)$", re.IGNORECASE)

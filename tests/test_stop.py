@@ -51,6 +51,7 @@ def test_ctrl_c_finishes_cleanly(tmp_path: Path):
             "--no-sitemap",
             "--max-pages",
             "1",
+            "--offline-rates",
         ],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,

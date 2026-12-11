@@ -90,7 +90,7 @@ All sources can be combined in one run; duplicate links are merged.
 | `--per-site` | One row per website instead of one per saved page |
 | `--delay 1` | Seconds between pages on one site |
 | `--user-agent "..."` | Send your own user-agent string |
-| `--config settings.json` | Add your own platforms, phrases and rules (see below) |
+| `--rules my-rules.toml` | Add your own rules, in the built-in rule files' format (see below) |
 | `--no-github`, `--no-3d`, `--no-wikipedia`, `--no-short-links`, `--no-youtube-videos`, `--no-sitemap`, `--no-probe`, `--no-link-hubs`, `--no-shopify` | Turn off single features |
 | `--headful` | Show the browser |
 
@@ -291,6 +291,10 @@ taxonomy.
   platforms, Calendly-style booking, crowdfunding, GitHub Sponsors and more.
   A saved link that is itself one of these is reported without crawling,
   one row per creator, shop or item.
+- On hosts many people share (Reddit, Google Docs, Medium, Printables),
+  saved links are grouped by owner when several of them sit under one name
+  (`old.reddit.com/r/anki`); any other link is its own row, and only that
+  page is read.
 - Page text: gift cards, gift memberships, tickets, registration, coaching,
   trips, CSA shares, paid plans and similar phrases, with prices.
 - Structured data (JSON-LD products, events, courses, books, apps) and
@@ -344,28 +348,57 @@ taxonomy.
   Currently: Amazon, LinkedIn, Facebook, Instagram and X. Their terms are
   linked in each row's note.
 
-## Settings file
+## Your own network stays private
 
-`--config settings.json` adds rules without changing code:
+A crawled page is written by someone else, so its links are not trusted.
+gift-finder never opens an address on your own network (your router at
+`192.168.1.1`, a program on `localhost`, a `.local` printer) unless you
+saved a link to that host yourself. This covers links, redirects (every
+hop), pictures, frames, and downloads such as robots.txt. A refused page
+says "Local network address, not opened".
 
-```json
-{
-  "platforms": [{"match": "tipjar.example", "name": "Tip Jar", "kind": "tip", "giftable": false}],
-  "phrases": [{"pattern": "\\bgift an adoption\\b", "kind": "gift", "label": "Gift adoption"}],
-  "skip_hosts": ["intranet.example.org"],
-  "no_crawl": [{"hosts": ["example-social.com"], "owner": "Example Social",
-                "terms_url": "https://example-social.com/terms"}]
-}
+## Your own rules
+
+`--rules my-rules.toml` adds rules of your own to the built-in ones, without
+changing gift-finder. The file uses the same names and format as the
+built-in rule files in
+[`gift_finder/rules/`](gift_finder/rules/), so you can copy any entry from
+them. Everything in it is added: nothing built in is removed.
+
+```toml
+# Plain lists and patterns come first. After a [[table]] header, a line
+# belongs to that table.
+skip = ["intranet.example.org"]          # hosts never crawled
+shorteners = ["go.example"]              # short links to follow
+follow_strong = '\bpatronage\b'          # link words worth opening first
+
+[[platform]]
+match = "tipjar.example"                 # a host, or host/path
+name = "Tip Jar"
+kind = "tip"
+giftable = false
+
+[[phrase]]
+label = "Gift adoption"
+kind = "gift"
+pattern = '\bgift an adoption\b'        # a regular expression, case ignored
+links_only = false                       # true: only link, button and heading text
+
+[[owner_alias]]
+host = "patreon.com"                     # on a shared host, /c/ana is
+strip = "c"                              # just another spelling of /ana
+
+[shopify_types]
+book = '\bchapbooks?\b'                 # Shopify product types that are books
 ```
 
 Kinds: `gift`, `membership`, `digital`, `course`, `event`, `shop`, `book`,
 `tip`, `donation`, `sponsor`, `crowdfund`, `newsletter`, `service`.
-A `match` with a slash (`example.com/shop/`) matches that path prefix.
-A phrase with `"links_only": true` counts only in link, button and heading
-text, not in body text.
+Platforms, phrases and Shopify types you add are tried before the built-in
+ones. `--rules` can be given more than once. A name the rule files do not
+use stops the run with a message listing the names that work.
 
-The built-in rules are TOML files in `gift_finder/rules/`, with the same
-fields. To change them for everyone, see
+To change the built-in rules for everyone, see
 [CONTRIBUTING.md](CONTRIBUTING.md#fixing-a-find-without-code).
 
 ## Development

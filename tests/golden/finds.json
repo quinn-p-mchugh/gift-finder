@@ -1,7 +1,7 @@
 {
  "finds": [
   {
-   "site": "model3d:127.0.0.9/1-axolotl",
+   "site": "model3d:127.0.0.9/model/1-axolotl",
    "saved_url": "http://127.0.0.9:{port}/model/1-axolotl",
    "scope": "saved link",
    "kind": "Digital product",
@@ -337,7 +337,7 @@
    "link": "https://ko-fi.com/dev"
   },
   {
-   "site": "model3d:127.0.0.9/1-axolotl",
+   "site": "model3d:127.0.0.9/model/1-axolotl",
    "saved_url": "http://127.0.0.9:{port}/model/1-axolotl",
    "scope": "saved link",
    "kind": "Tip / one-off support",
@@ -353,7 +353,7 @@
    "link": "https://ko-fi.com/maker"
   },
   {
-   "site": "model3d:127.0.0.9/1-axolotl",
+   "site": "model3d:127.0.0.9/model/1-axolotl",
    "saved_url": "http://127.0.0.9:{port}/model/1-axolotl",
    "scope": "saved link",
    "kind": "Tip / one-off support",
@@ -448,12 +448,12 @@
   },
   {
    "url": "http://127.0.0.9:{port}/model/1-axolotl",
-   "site": "model3d:127.0.0.9/1-axolotl",
+   "site": "model3d:127.0.0.9/model/1-axolotl",
    "status": "ok"
   },
   {
    "url": "http://127.0.0.9:{port}/model/2-dragon",
-   "site": "model3d:127.0.0.9/2-dragon",
+   "site": "model3d:127.0.0.9/model/2-dragon",
    "status": "duplicate"
   },
   {
@@ -511,11 +511,11 @@
    "status": "ok"
   },
   {
-   "site": "model3d:127.0.0.9/1-axolotl",
+   "site": "model3d:127.0.0.9/model/1-axolotl",
    "status": "ok"
   },
   {
-   "site": "model3d:127.0.0.9/2-dragon",
+   "site": "model3d:127.0.0.9/model/2-dragon",
    "status": "duplicate"
   },
   {
