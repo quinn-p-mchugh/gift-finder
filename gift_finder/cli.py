@@ -25,7 +25,7 @@ from .plan import CrawlPlan, build_plan, order_sites
 from .rates import load_rates
 from .report import write_reports
 from .sources import collect
-from .storage import RETRYABLE_STATUSES, ResultStore
+from .storage import RETRYABLE_STATUSES, PageStore, ResultStore
 from .urls import host_of, registrable_domain, unwrap_archive
 
 if TYPE_CHECKING:
@@ -286,6 +286,46 @@ def setup_logging(out_dir: Path, verbose: bool) -> None:
     logging.getLogger("asyncio").setLevel(logging.WARNING)
 
 
+def done_keys(store: ResultStore, args: argparse.Namespace) -> set:
+    """Return the rows an earlier run finished that this run leaves alone.
+
+    Args:
+        store: Saved results.
+        args: Parsed options (``--retry-failed`` makes failed rows count as not done).
+
+    Returns:
+        Row keys.
+    """
+    return store.done_keys(RETRYABLE_STATUSES if args.retry_failed else ())
+
+
+def report_resume(plan: CrawlPlan, store: ResultStore, args: argparse.Namespace) -> None:
+    """Say how many rows an earlier run already crawled, and how to redo them.
+
+    Args:
+        plan: The crawl plan.
+        store: Saved results.
+        args: Parsed options.
+    """
+    done = done_keys(store, args) & plan.sites.keys()
+    if not done:
+        return
+    saved = store.all()
+    failed = sum(1 for key in done if saved[key].status in RETRYABLE_STATUSES)
+    LOG.info(
+        "Skipping %d %s already crawled in an earlier run (saved in %s). "
+        "To crawl everything again, use a new --out folder.",
+        len(done),
+        "row" if len(done) == 1 else "rows",
+        store.path,
+    )
+    if failed:
+        LOG.info(
+            "%d of them failed (error, timeout, blocked, or rate-limited); add --retry-failed to try them again.",
+            failed,
+        )
+
+
 def select_sites(plan: CrawlPlan, store: ResultStore, args: argparse.Namespace) -> list[Site]:
     """Choose which planned sites still need crawling.
 
@@ -297,7 +337,7 @@ def select_sites(plan: CrawlPlan, store: ResultStore, args: argparse.Namespace) 
     Returns:
         Sites to crawl, in crawl order.
     """
-    done = store.done_keys(RETRYABLE_STATUSES if args.retry_failed else ())
+    done = done_keys(store, args)
     todo = [s for s in plan.sites.values() if s.key not in done]
     if args.only_domains:
         todo = [s for s in todo if any(d in s.key for d in args.only_domains)]
@@ -439,6 +479,9 @@ def memory_from_saved(store: ResultStore) -> RunMemory:
     return memory
 
 
+PAGES_FILE = "pages.jsonl"
+"""Pages read by finished rows, next to results.jsonl, reused when a run continues."""
+
 _SAVED_HANDLERS: dict[str, Callable[[int, FrameType | None], Any] | int | signal.Handlers | None] = {}
 """The Ctrl+C handler in place before the crawl, restored afterwards."""
 
@@ -538,6 +581,7 @@ class CrawlRun:
 
     Attributes:
         store: Where results go.
+        pages: Where the pages of finished rows go, for later runs.
         settings: Crawl settings.
         seen: Keys already crawled or planned.
         session: The browser session.
@@ -567,7 +611,11 @@ class CrawlRun:
 
         self.store, self.settings, self.seen, self.session = store, settings, seen, session
         self.robots = RobotsCache(lambda url: _robots_fetch(session, fetch_raw, url), ROBOTS_AGENT)
+        self.pages = PageStore(store.path.with_name(PAGES_FILE))
         self.memory = memory_from_saved(store)
+        reused = self.pages.load_into(self.memory, (site.key for site in todo))
+        if reused:
+            LOG.info("Reusing %d pages read in earlier runs (%s).", reused, PAGES_FILE)
         self.progress = Progress(len(todo))
         self.queue: asyncio.Queue[Site] = asyncio.Queue()
         for site in todo:
@@ -601,7 +649,7 @@ class CrawlRun:
         Args:
             site: The row to crawl.
         """
-        from .crawler import crawl_site
+        from .crawler import crawl_site, reusable_links
 
         await self._wait_for_site_wide(site)
         try:
@@ -611,6 +659,7 @@ class CrawlRun:
             if site.source == "web" and site.key in self.site_wide_done:
                 self.site_wide_done[site.key].set()
         self.store.save(result)
+        self.pages.save_row(result, self.memory, reusable_links)
         self.progress.tick(result)
 
 
@@ -718,6 +767,7 @@ def crawl_planned(
         len(todo),
         len(plan.direct),
     )
+    report_resume(plan, store, args)
     hours = estimate_hours(todo, settings)
     LOG.info(
         "Rough time needed: %s. Progress is saved, so you can stop with Ctrl+C "

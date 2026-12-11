@@ -8,7 +8,7 @@ from gift_finder.config import KIND_GIFT, KIND_MEMBERSHIP, KIND_SHOP, CrawlSetti
 from gift_finder.models import Bookmark, Signal, Site, SiteResult
 from gift_finder.plan import build_plan
 from gift_finder.report import price_band, read_rows, write_reports
-from gift_finder.storage import ResultStore
+from gift_finder.storage import PageStore, ResultStore
 
 # -- urls ---------------------------------------------------------------------
 
@@ -411,6 +411,48 @@ def test_store_roundtrip(tmp_path: Path):
     again = ResultStore(path)
     assert again.all()["a.org"].status == "ok" and again.all()["a.org"].signals[0].label == "x"
     assert again.done_keys() == {"a.org"}
+
+
+def test_page_store_restores_pages_of_finished_rows(tmp_path: Path):
+    """A later run gets back each page under every address, except pages of rows it redoes."""
+    from gift_finder.memory import SITE, RunMemory
+
+    memory = RunMemory()
+    found = [Signal("Gift option", "Gift card", "https://a.org/shop")]
+    memory.remember(["https://a.org/store", "https://a.org/shop"], SITE, found, [("/gift-cards", "Gift cards")])
+    memory.remember(["https://b.org/about"], SITE, [], [])
+    store = PageStore(tmp_path / "pages.jsonl")
+    store.save_row(
+        SiteResult(key="a.org", source="web", pages_visited=["https://a.org/shop"]), memory, lambda url, links: links
+    )
+    store.save_row(
+        SiteResult(key="b.org", source="web", pages_visited=["https://b.org/about"]), memory, lambda url, links: links
+    )
+    store.save_row(
+        SiteResult(key="page:a.org/x", source="page", pages_visited=["https://a.org/shop"]), memory, lambda u, x: x
+    )
+    with store.path.open("a") as handle:
+        handle.write("{broken\n")
+    assert store.path.read_text().count("\n") == 3  # a page shared by two rows is saved once
+    later = RunMemory()
+    assert PageStore(store.path).load_into(later, skip_rows=["b.org"]) == 1
+    owner, signals, links = later.page("http://www.a.org/store")
+    assert owner == SITE and signals == found and links == [("/gift-cards", "Gift cards")]
+    assert later.page("https://b.org/about") is None
+
+
+def test_reusable_links_keep_only_what_a_reusing_row_follows():
+    """Saved pages keep shop, link-in-bio and short links, and drop the rest."""
+    from gift_finder.crawler import reusable_links
+
+    links = [
+        ("/shop", "Shop"),
+        ("/blog/2024/recipe", "Read more"),
+        ("https://linktr.ee/maker", "Links"),
+        ("https://bit.ly/abc", "Tickets"),
+        ("https://twitter.com/maker", "Twitter"),
+    ]
+    assert reusable_links("https://a.org/", links) == [links[0], links[2], links[3]]
 
 
 def test_database_rows(tmp_path: Path):

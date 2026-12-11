@@ -320,20 +320,33 @@ function childrenOf(path, counts, selected) {
 }
 // While searching, a group that holds a match opens to show only the matching
 // groups inside it; a matching group itself opens and closes as usual.
-function branchHtml(facet, path, counts, selected, match) {
+function branchKids(path, counts, selected, match) {
   const leadsToMatch = Boolean(match && match.above.has(path));
-  const kids = childrenOf(path, counts, selected).filter(k => !leadsToMatch || match.hits.has(k) || match.above.has(k));
+  return childrenOf(path, counts, selected).filter(k => !leadsToMatch || match.hits.has(k) || match.above.has(k));
+}
+const canToggle = (path, counts, selected, match) =>
+  !(match && match.above.has(path)) && branchKids(path, counts, selected, match).length > 1;
+// Rows keep a space for the ▸ only when a row beside them has one, so their
+// labels line up (as tree views do) and a list with nothing to open lines up
+// with the search box and the other filters.
+function branchList(facet, paths, counts, selected, match) {
+  const space = paths.some(p => canToggle(p, counts, selected, match));
+  return paths.map(p => branchHtml(facet, p, counts, selected, match, space)).join('');
+}
+function branchHtml(facet, path, counts, selected, match, space) {
+  const leadsToMatch = Boolean(match && match.above.has(path));
+  const kids = branchKids(path, counts, selected, match);
   const partial = [...selected].some(v => v.startsWith(path + SEP));
   const open = leadsToMatch || state.branches.has(path) || partial;
-  const twisty = kids.length > 1 && !leadsToMatch
+  const twisty = canToggle(path, counts, selected, match)
     ? `<button class=twisty data-branch="${esc(path)}" aria-expanded=${open} aria-label="${open ? 'Hide' : 'Show'} groups in ${esc(lastLevel(path))}">${open ? '▾' : '▸'}</button>`
-    : '<span class=twisty-space></span>';
+    : space ? '<span class=twisty-space></span>' : '';
   const box = `<input type=checkbox data-facet="${esc(facet.key)}" value="${esc(path)}" ${selected.has(path) ? 'checked' : ''} ${partial ? 'data-partial' : ''}>`;
   const label = match && match.hits.has(path) ? highlight(lastLevel(path), state.treeFind) : esc(lastLevel(path));
   const row = `<div class=branch>${twisty}<label class="opt${counts.get(path) ? '' : ' zero'}">${box}
     <span class=label>${label}</span><span class=n>${counts.get(path) || 0}</span></label></div>`;
   const showKids = open && (leadsToMatch ? kids.length > 0 : kids.length > 1);
-  const inner = showKids ? `<div class=twig>${kids.map(k => branchHtml(facet, k, counts, selected, leadsToMatch ? match : null)).join('')}</div>` : '';
+  const inner = showKids ? `<div class=twig>${branchList(facet, kids, counts, selected, leadsToMatch ? match : null)}</div>` : '';
   return row + inner;
 }
 // Groups whose own name holds the typed words (any level), and every group above them.
@@ -359,13 +372,13 @@ function treeHtml(facet, buckets) {
   if (state.treeFind) {
     const match = treeMatches(counts, selected);
     const found = tops.filter(p => match.hits.has(p) || match.above.has(p));
-    const list = found.length ? found.map(p => branchHtml(facet, p, counts, selected, match)).join('')
+    const list = found.length ? branchList(facet, found, counts, selected, match)
       : `<p class=no-match>No groups match “${esc(state.treeFind)}”.</p>`;
     return facetBox(facet, treeSearchBox(facet) + list, selected.size);
   }
   const all = state.allValues.has(facet.key);
   const shown = all ? tops : tops.slice(0, VALUES_SHOWN);
-  let inner = treeSearchBox(facet) + shown.map(p => branchHtml(facet, p, counts, selected)).join('');
+  let inner = treeSearchBox(facet) + branchList(facet, shown, counts, selected, null);
   if (tops.length > VALUES_SHOWN) inner += `<button class=show-more-values data-all="${esc(facet.key)}">${all ? 'Show fewer' : `Show all ${tops.length}`}</button>`;
   return facetBox(facet, inner, selected.size);
 }

@@ -389,6 +389,34 @@ def link_hub_targets(urls: Iterable[str]) -> list[str]:
     return [u for u in urls if host_matches(host_of(u), LINK_HUBS)]
 
 
+def reusable_links(url: str, links: Iterable[tuple]) -> list[tuple]:
+    """Keep the links a row reusing a page can act on, for saving between runs.
+
+    A reused page's links are only followed when they are worth visiting
+    (``same_site_candidates``), lead to a link-in-bio page, or are short
+    links. Every other link is dropped, which keeps ``pages.jsonl`` small.
+
+    Args:
+        url: The page's address.
+        links: Its ``(href, anchor)`` pairs.
+
+    Returns:
+        The pairs worth keeping, in their original order.
+    """
+    page = PageResult(requested_url=url, final_url=url, status=200, links=list(links))
+    hubs = set(link_hub_targets(external_links(page, host_of(url))))
+    shorts = {short for short, _ in short_links(page)}
+    kept = []
+    for href, anchor in page.links:
+        target = absolute(url, str(href))
+        if not target:
+            continue
+        unwrapped = absolute(url, unwrap_redirect(str(href)))
+        if follow_priority(target, str(anchor)) is not None or target in shorts or unwrapped in hubs:
+            kept.append((href, anchor))
+    return kept
+
+
 def creator_websites(urls: Iterable[str], limit: int = 2) -> list[str]:
     """Pick likely personal or organization sites from a creator's links.
 
