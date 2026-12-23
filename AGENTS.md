@@ -2,7 +2,7 @@
 
 Instructions for AI coding agents working on gift-finder. People should start with the [README](README.md). This file covers what an agent needs and links to the human docs rather than repeating them, as the [AGENTS.md format](https://agents.md/) suggests. Its layout follows GitHub's [lessons from over 2,500 AGENTS.md files](https://github.blog/ai-and-ml/github-copilot/how-to-write-a-great-agents-md-lessons-from-over-2500-repositories/): commands first, then structure, style, and boundaries.
 
-Adapted from the AGENTS.md of [cny-employer-watch](https://github.com/quinn-p-mchugh/cny-employer-watch), by the same maintainer. Each rule either links its source or is marked **house rule**: a decision the maintainer made.
+Adapted from the AGENTS.md of [cny-business-watch](https://github.com/quinn-p-mchugh/cny-business-watch), by the same maintainer. Each rule either links its source or is marked **house rule**: a decision the maintainer made.
 
 ## Commands
 
@@ -43,6 +43,8 @@ If a change alters what is found, the golden-file test fails. Refresh it only wh
 
 **Always**
 - Run the checks above, and show their output.
+- Fix plain errors within the task without asking. Bring judgment calls to the maintainer.
+- Read the full diff after a merge, a conflict, or a scripted edit.
 - For a detection change, pin it with a test built from what the real page contains (a link text, a snippet of HTML), and say which site it came from.
 - Update README.md in the same change when behavior changes, and add a line to CHANGELOG.md.
 
@@ -51,9 +53,11 @@ If a change alters what is found, the golden-file test fails. Refresh it only wh
 - A new dependency or tool.
 - Adding a site to the list of sites that are never crawled (`NO_CRAWL_RULES`). Only a site whose own terms forbid bots qualifies; link the clause. **House rule.**
 - Changing a test's expectation beyond what the task asked for.
+- Merging to `main`.
 
 **Never**
 - Commit secrets, including a Raindrop API token. "Never commit secrets" was the most common helpful rule in GitHub's study.
+- Commit personal data: saved links, bookmark exports, or the results of a real run (`results.jsonl`, `gift_finds/`). They show what someone reads and buys. Copy only the snippet of a public page a test needs, and use made-up links otherwise. **House rule.**
 - Crawl a page robots.txt disallows, or a site whose terms forbid bots. **House rule.**
 - Rank results. More finds do not make a better gift; users browse with filters. **House rule.**
 - Load anything in `report.html` from the network. It must work offline; libraries are vendored. **House rule.**
@@ -63,12 +67,17 @@ If a change alters what is found, the golden-file test fails. Refresh it only wh
 
 These come from mistakes made earlier in the maintainer's projects. **House rules.**
 
+- **Do the main goal first.** Before finishing, reread the original request and check the result against it.
+- **Confirm words with two meanings before building.** "Issue", "report", and "browse" can each mean two things. If the risk is small, say which meaning you used and continue.
 - **Answer every question asked.** Before moving on, check that each question in the maintainer's message has an answer. Do not fold an answer into the end of a long reply.
 - **When asked for the best approach, recommend one.** Give the recommendation, the sources, and what it costs. Do not hand back a menu of options.
 - **Give context for every proposal.** Say what problem it solves and how you know, so the maintainer can decide without asking.
 - **Push back** when a request has a weakness, with the reason and a source, then do what the maintainer decides.
+- **Say what you removed and why,** including copy, files, and features.
+- **Look for what exists before building.** Search this repository, then maintained libraries, then published standards. Build from scratch only after saying why those do not fit.
 - **Do the smallest change that solves the problem.** Avoid unrelated cleanups in a behavior change. Add a dependency only if it clearly pays for itself and is actively maintained (see the [OpenSSF Scorecard "Maintained" check](https://github.com/ossf/scorecard/blob/main/docs/checks.md)).
-- **Show evidence, not claims.** Report the command you ran and its output, or a screenshot ([Claude Code best practices](https://code.claude.com/docs/en/best-practices)). Open `report.html` in a browser and click a filter before saying the page works.
+- **Verify claims at the primary source.** Link it, and say when you are unsure. Before saying something does not exist, check the official docs or source code, and say where you looked.
+- **Show evidence, not claims.** Report the command you ran and its output, or a screenshot ([Claude Code best practices](https://code.claude.com/docs/en/best-practices)). Open `report.html` in a browser and click a filter before saying the page works. For a detection change, run it on real sites and read the finds, not just the test results.
 
 ## What makes the results useful
 
@@ -76,12 +85,17 @@ These come from mistakes made earlier in the maintainer's projects. **House rule
 - **Every saved link is accounted for.** A link that was not crawled says why in `saved_links.status`. **House rule.**
 - **Precision over volume.** A common word in article text ("workshops", "gift cards") is not a find; it counts only on a link, button, or heading. Past events, sold-out items, free items, and product variants are left out. **House rule.**
 - **One source for every number.** `report.html` and `gift_finds.db` are built from the same rows (`report.find_rows`), so they never disagree. Kent Beck's design rules include "no duplicated logic" ([Martin Fowler](https://martinfowler.com/bliki/BeckDesignRules.html)).
+- **Build for everyone.** Groups, filters, and rules must suit anyone's saved links, not only the maintainer's. Take group names from a published standard, and put one person's preference in a setting. **House rule.**
+- **Never lose a long run.** A crawl can take hours. Save results as they arrive, and make sure a failure while writing reports can be recovered with `--report-only`. Every message must be true. **House rule.**
 - **Be a good visitor.** Follow robots.txt, one site per domain at a time, a delay between pages, and never load the same page twice in a run. **House rule.**
 
 ## Writing that gets published
 
 This covers the README, the report, labels, and messages the CLI prints.
 
+- **Start from what the reader needs. House rule.** Treat the maintainer's notes as background, not as copy to repeat.
+- **Use plain words, in code comments too. House rule.** Explain a term before relying on it. Show times in minutes, hours, and days.
+- **Publish only claims you have checked. House rule.**
 - **Labels say exactly what they mean.** Headings and labels describe their topic or purpose ([WCAG 2.4.6](https://www.w3.org/WAI/WCAG21/Understanding/headings-and-labels.html)).
 - **Link text names the destination** ([WCAG 2.4.4](https://www.w3.org/WAI/WCAG21/Understanding/link-purpose-in-context.html)). A find's title links to the find.
 - **One idea per sentence.** Use headings so readers can scan ([digital.gov](https://digital.gov/guides/plain-language/writing/clear-short)).
@@ -98,8 +112,10 @@ This covers the README, the report, labels, and messages the CLI prints.
   - every function and class has one, private and nested ones included;
   - every module constant has one, on the line after it.
 - **Prefer small, focused functions** ([Google Python Style Guide, 3.18](https://google.github.io/styleguide/pyguide.html#318-function-length)). `ruff` enforces at most 25 statements, 6 arguments, and complexity 8. Split at a natural seam; never raise the limits.
+- **Fix the cause, then apply the fix everywhere it belongs. House rule.** Change the shared rule or function, not one copy of it.
+- **Match the method to the number of cases. House rule.** A few exceptions go in a short list in `rules/*.toml`. When exceptions keep growing, look for a general method, as the category model does.
 - **No duplicated logic** ([Beck's design rules](https://martinfowler.com/bliki/BeckDesignRules.html)). Before writing a helper, search `gift_finder/` for one that already does the job.
-- **Pin a fix with a test** built from the real page that showed the problem.
+- **Pin a fix with a test** built from the real page that showed the problem. It must fail before the fix and pass after it.
 
 ## Sources
 
